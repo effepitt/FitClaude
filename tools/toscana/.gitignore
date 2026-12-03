@@ -1,0 +1,5 @@
+.venv/
+out/
+work/
+ue_assets_scratch_local/
+__pycache__/
