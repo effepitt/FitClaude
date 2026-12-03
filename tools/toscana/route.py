@@ -42,6 +42,10 @@ X,Y=splev(uu,tck)
 interp=RegularGridInterpolator((np.arange(z.shape[0])*py,np.arange(z.shape[1])*px),zs)
 Zg=interp(np.c_[-Y,X])
 Zr=gaussian_filter1d(Zg,40,mode='wrap')  # 200 m smoothing
+# niente trincee/rilevati profondi: la strada segue le colline, scostamento max ~3 m dal terreno
+for _ in range(4):
+    Zr=Zg+np.clip(Zr-Zg,-3.0,3.0)
+    Zr=gaussian_filter1d(Zr,6,mode='wrap')   # 30 m
 gr=np.diff(np.r_[Zr,Zr[0]])/5
 print('length km',n*5/1000,'grade max %',np.abs(gr).max()*100,'p95',np.percentile(np.abs(gr),95)*100,'cut/fill max',np.abs(Zr-Zg).max())
 json.dump({'step_m':5,'origin_lonlat':[tr.c,tr.f],'px':px,'py':py,'x':X.round(2).tolist(),'y':Y.round(2).tolist(),'z_road':Zr.round(2).tolist(),'z_ground':Zg.round(2).tolist()},open(f'{W}/route_toscana.json','w'))
