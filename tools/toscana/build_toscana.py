@@ -124,7 +124,7 @@ Nrm = np.c_[-T[:, 1], T[:, 0]]
 L = len(R) * 5
 # viali di cipressi in alcuni tratti (km)
 for a_km, b_km in [(0.4, 1.3), (6.0, 6.8), (12.5, 13.6), (19.0, 19.7), (27.5, 28.6), (32.2, 33.3)]:
-    for k in range(int(a_km * 200), int(b_km * 200), 2):   # 10 m
+    for k in (k_ % len(R) for k_ in range(int(a_km * 200), int(b_km * 200), 2)):   # 10 m, modulo: lunghezza anello varia
         for side in (-1, 1):
             off = 7.5 + rng.normal(0, 0.2)
             put('cipresso', rx[k] + Nrm[k, 0] * off * side, ry[k] + Nrm[k, 1] * off * side, s=rng.uniform(0.85, 1.15))
