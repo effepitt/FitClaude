@@ -24,8 +24,10 @@ lat0=43.05; px=tr.a*111320*np.cos(np.radians(lat0)); py=-tr.e*110950
 zs=gaussian_filter(z,1.5)
 gy,gx=np.gradient(zs,py,px); s=np.hypot(gx,gy)
 rng=np.random.default_rng(7); nz=gaussian_filter(rng.random(z.shape),12); nz=(nz-nz.min())/(nz.max()-nz.min())
-cost=1+400*s**2+1.5*nz
-wps=[(11.612,43.062),(11.645,43.088),(11.690,43.088),(11.728,43.060),(11.700,43.022),(11.655,43.018),(11.622,43.032),(11.612,43.062)]
+curv=gaussian_filter(zs,3)-gaussian_filter(zs,12)   # <0 fondovalle, >0 crinale
+cost=1+400*s**2+1.5*nz+np.clip(-curv,0,None)*0.25
+# v2: percorso panoramico che passa vicino ai borghi (Vitaleta, sotto Pienza, Monticchiello, Orcia, dentro Bagno Vignoni)
+wps=[(11.612,43.060),(11.628,43.0635),(11.655,43.072),(11.679,43.0725),(11.716,43.064),(11.712,43.040),(11.690,43.020),(11.655,43.018),(11.636,43.007),(11.6186,43.0283),(11.606,43.045),(11.612,43.060)]
 def rc(lo,la):
     c,r=~tr*(lo,la); return int(r),int(c)
 path=[]
