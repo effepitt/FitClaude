@@ -6,6 +6,8 @@ Coordinate UE: origine = angolo NW del landscape, X verso est, Y verso sud, cm.
 import numpy as np, pickle, json, os, sys
 from scipy.ndimage import gaussian_filter, map_coordinates, distance_transform_edt, maximum_filter, zoom
 from scipy.spatial import cKDTree
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import idro
 from PIL import Image
 
 WORK = sys.argv[1] if len(sys.argv) > 1 else 'work'
@@ -54,6 +56,69 @@ w = np.clip(1 - (dist - ROAD_HALF) / BLEND, 0, 1); w = w * w * (3 - 2 * w); w[~n
 H = H * (1 - w) + zr * w
 road = np.clip(1 - (dist - ROAD_HALF + 0.5) / 1.0, 0, 1); road[~near] = 0   # bordo morbido 1 m
 
+
+# ---- corsi d'acqua: Orcia e fossi, dal DEM (griglia 16 m) ----
+import rasterio
+from rasterio.merge import merge as _merge
+_tiles = [rasterio.open(f'{WORK}/cop_{t}.tif') for t in ('N43_00_E011_00', 'N42_00_E011_00')]
+zb, trb = _merge(_tiles, bounds=(11.40, 42.80, 11.9998, 43.25))   # bacino dell'Orcia quasi intero
+zb = gaussian_filter(zb[0].astype(float), 1.0)
+filled, rec = idro.fill_and_receivers(zb)
+cell_km2 = (trb.a * 111320 * np.cos(np.radians(lat0))) * (-trb.e * 110950) / 1e6
+acc = idro.accumulate(filled, rec) * cell_km2
+FOSSO_KM2, TORRENTE_KM2, FIUME_KM2 = 0.5, 8.0, 60.0
+river_lines = []
+from scipy.ndimage import uniform_filter1d
+for ln in idro.trace(acc, rec, FOSSO_KM2, min_len=8):
+    rr = np.array([r for r, c in ln], float); cc = np.array([c for r, c in ln], float)
+    lon = trb.c + (cc + 0.5) * trb.a; lat = trb.f + (rr + 0.5) * trb.e
+    x = (lon - tr.c) / tr.a * px - x0                 # m da bordo ovest landscape
+    y = ynorth + (tr.f - lat) / (-tr.e) * py          # m verso sud dal bordo nord del landscape
+    pts = np.c_[x, y]
+    inside = (pts[:, 0] > -50) & (pts[:, 0] < SIZE + 50) & (pts[:, 1] > -50) & (pts[:, 1] < SIZE + 50)
+    if inside.sum() < 4: continue
+    kd = np.array([acc[r, c] for r, c in ln])
+    # densifica a ~8 m e liscia
+    seg = np.r_[0, np.cumsum(np.hypot(*np.diff(pts, axis=0).T))]
+    t_ = np.arange(0, seg[-1], 8.0)
+    pts = np.c_[np.interp(t_, seg, pts[:, 0]), np.interp(t_, seg, pts[:, 1])]
+    kd = np.interp(t_, seg, kd)
+    if len(pts) > 7: pts[2:-2] = uniform_filter1d(pts, 7, axis=0, mode='nearest')[2:-2]
+    river_lines.append((pts, kd))
+# scavo dell'alveo: larghezza e profondità crescono con l'area drenata
+carve = np.zeros((N, N)); bed = np.zeros((N, N)); water = np.zeros((N, N))
+for pts, kd in river_lines:
+    for (x, y), a in zip(pts, kd):
+        wdt = float(np.clip(1.5 + 2.2 * np.sqrt(a), 2.0, 22.0))     # m
+        dep = float(np.clip(0.6 + 0.5 * np.log1p(a), 0.6, 3.0))
+        r_ = int((wdt / 2 + 6) / Q) + 1
+        c0, r0 = int(x / Q), int(y / Q)
+        if not (-r_ < r0 < N + r_ and -r_ < c0 < N + r_): continue
+        rs, cs = slice(max(r0 - r_, 0), min(r0 + r_ + 1, N)), slice(max(c0 - r_, 0), min(c0 + r_ + 1, N))
+        yy, xx = np.mgrid[rs, cs]
+        dd = np.hypot(xx * Q - x, yy * Q - y)
+        prof = dep * np.clip(1 - np.maximum(dd - wdt / 2, 0) / 6.0, 0, 1) * np.where(dd < wdt / 2, 1.0, 0.7)
+        carve[rs, cs] = np.maximum(carve[rs, cs], prof)
+        bed[rs, cs] = np.maximum(bed[rs, cs], (dd < wdt / 2 + 1.5).astype(float))
+        if a > TORRENTE_KM2:
+            water[rs, cs] = np.maximum(water[rs, cs], (dd < wdt * 0.3).astype(float))
+protect = near & (dist < ROAD_HALF + 8)          # sotto la strada: ponte, non si scava
+carve[protect] = 0; water[protect] = 0
+H = H - gaussian_filter(carve, 0.7)
+bridges = []
+for pts, kd in river_lines:
+    if kd.max() < 1.5: continue
+    for j_ in range(0, len(pts) - 1, 2):
+        (x, y), a = pts[j_], kd[j_]
+        c0, r0 = int(x / Q), int(y / Q)
+        if 0 <= r0 < N and 0 <= c0 < N and near[r0, c0] and dist[r0, c0] < ROAD_HALF + 1:
+            # solo attraversamenti veri: corso d'acqua quasi perpendicolare alla strada
+            g_ = D[min(nn[r0, c0], dense_n - 2) + 1, :2] - D[min(nn[r0, c0], dense_n - 2), :2]
+            v_ = pts[j_ + 1] - pts[j_]
+            g_ = np.array([g_[0], -g_[1]])   # D è in coordinate DEM (y nord): porta a y sud
+            if abs(np.dot(g_, v_)) / (np.linalg.norm(g_) * np.linalg.norm(v_) + 1e-9) > 0.6: continue
+            if all(np.hypot(x - bx, y - by) > 150 for bx, by, _ in bridges): bridges.append((x, y, a))
+
 hmin, hmax = float(H.min()) - 2, float(H.max()) + 2
 h16 = ((H - hmin) / (hmax - hmin) * 65535).round().astype(np.uint16)
 Image.fromarray(h16).save(f'{OUT}/heightmap_4033.png')
@@ -91,11 +156,15 @@ edge = (maximum_filter(pid, 3) != pid) | (maximum_filter(-pid, 3) != -pid)
 col[edge] = col[edge] * 0.8 + np.array([90, 95, 55]) * 0.2
 WOODCOL = np.array([62, 72, 40], float); ROADCOL = np.array([206, 192, 160], float)
 col = col * (1 - wood[..., None]) + WOODCOL * wood[..., None]
+BEDCOL = np.array([150, 146, 128], float); WATERCOL = np.array([92, 108, 104], float)
+bed_s = gaussian_filter(bed, 0.8); water_s = gaussian_filter(water, 0.8)
+col = col * (1 - 0.6 * bed_s[..., None]) + BEDCOL * 0.6 * bed_s[..., None]
+col = col * (1 - water_s[..., None]) + WATERCOL * water_s[..., None]
 col = col * (1 - road[..., None]) + ROADCOL * road[..., None]
 # ombreggiatura morbida non serve: luce dinamica. Salva a 4096 (UE vuole potenze di 2)
 img = Image.fromarray(np.clip(col, 0, 255).astype(np.uint8)).resize((4096, 4096), Image.LANCZOS)
 img.save(f'{OUT}/colormap_4096.png')
-for name, m in (('mask_road', road), ('mask_wood', wood), ('mask_field', np.clip(1 - road - wood, 0, 1))):
+for name, m in (('mask_water', water_s), ('mask_road', road), ('mask_wood', wood), ('mask_field', np.clip(1 - road - wood, 0, 1))):
     Image.fromarray((m * 255).astype(np.uint8)).resize((4096, 4096), Image.BILINEAR).save(f'{OUT}/{name}_4096.png')
 
 def ue(xm, ym, zm):   # metri landscape (col,row in m) -> cm UE con quota assoluta mappata
@@ -128,15 +197,81 @@ for a_km, b_km in [(0.4, 1.3), (6.0, 6.8), (12.5, 13.6), (19.0, 19.7), (27.5, 28
         for side in (-1, 1):
             off = 7.5 + rng.normal(0, 0.2)
             put('cipresso', rx[k] + Nrm[k, 0] * off * side, ry[k] + Nrm[k, 1] * off * side, s=rng.uniform(0.85, 1.15))
+
+# ---- borghi reali e luoghi iconici ----
+def ll2m(lon, lat):
+    return (lon - tr.c) / tr.a * px - x0, ynorth + (tr.f - lat) / (-tr.e) * py
+TOWNS = {  # nome: (lon, lat, raggio m, n. case, chiesa, torri)
+    'Pienza': (11.6789, 43.0766, 210, 230, True, 2),
+    'San Quirico d\'Orcia': (11.6047, 43.0583, 260, 300, True, 2),
+    'Monticchiello': (11.7236, 43.0678, 95, 70, True, 2),
+    'Bagno Vignoni': (11.6186, 43.0283, 70, 40, False, 0),
+    'Castiglione d\'Orcia': (11.6158, 42.9983, 140, 120, True, 1),
+    'Rocca d\'Orcia': (11.6217, 42.9942, 70, 40, False, 1),
+}
+TOWN_XY = [ll2m(lo, la) for lo, la, *_ in TOWNS.values()]
+borgo = []   # (tipo, x, y, yaw, sx, sy, sz, borgo)
+for name, (lo, la, R0, nh, church, ntow) in TOWNS.items():
+    tx, ty = ll2m(lo, la)
+    if not (0 < tx < SIZE and 0 < ty < SIZE): continue
+    pts_ = []
+    tries = 0
+    while len(pts_) < nh and tries < nh * 60:
+        tries += 1
+        rr = R0 * np.sqrt(rng.random()) ** 1.3; a = rng.uniform(0, 2 * np.pi)
+        x, y = tx + rr * np.cos(a), ty + rr * np.sin(a)
+        r_, c_ = int(y / Q), int(x / Q)
+        if not (0 <= r_ < N and 0 <= c_ < N) or (near[r_, c_] and dist[r_, c_] < 14): continue
+        if any(np.hypot(x - u, y - v) < 11 for u, v in pts_): continue
+        pts_.append((x, y))
+        rad = np.degrees(a) + rng.choice([0, 90]) + rng.normal(0, 6)
+        sx, sy = rng.uniform(8, 15), rng.uniform(7, 11)
+        sz = rng.uniform(7, 12) * (1.15 if rr < R0 * 0.5 else 1.0)
+        borgo.append(('casa', x, y, rad, sx, sy, sz, name))
+    if church:
+        borgo.append(('chiesa', tx, ty, rng.uniform(0, 360), 14, 32, 18, name))
+        borgo.append(('campanile', tx + 12, ty + 10, 0, 6, 6, 34, name))
+    for i in range(ntow):
+        a = rng.uniform(0, 2 * np.pi)
+        borgo.append(('torre', tx + np.cos(a) * R0 * 0.7, ty + np.sin(a) * R0 * 0.7, 0, 9, 9, 28 if name != 'Rocca d\'Orcia' else 38, name))
+    # cinta muraria (tratti) e cipressi attorno
+    for a in np.arange(0, 2 * np.pi, 12 / (R0 + 15)):
+        if name in ('Monticchiello', 'Pienza', 'Rocca d\'Orcia', 'Castiglione d\'Orcia') and rng.random() < 0.85:
+            borgo.append(('mura', tx + np.cos(a) * (R0 + 12), ty + np.sin(a) * (R0 + 12), np.degrees(a) + 90, 12.5, 2.2, 8, name))
+    for a in np.arange(0, 2 * np.pi, 25 / (R0 + 40)):
+        if rng.random() < 0.5:
+            put('cipresso', tx + np.cos(a) * (R0 + 35 + rng.normal(0, 6)), ty + np.sin(a) * (R0 + 35 + rng.normal(0, 6)), s=rng.uniform(0.9, 1.2))
+# Cappella di Vitaleta con i suoi cipressi; cipressini di San Quirico
+vx, vy = ll2m(11.6303, 43.0614)
+borgo.append(('cappella', vx, vy, 20, 7, 14, 10, 'Vitaleta'))
+borgo.append(('campanile', vx + 4, vy - 7, 20, 3, 3, 16, 'Vitaleta'))
+for i in range(-4, 5):
+    if i: put('cipresso', vx + i * 7 * np.cos(np.radians(20)) - 14 * np.sin(np.radians(20)), vy + i * 7 * np.sin(np.radians(20)) + 14 * np.cos(np.radians(20)), s=1.15)
+cx_, cy_ = ll2m(11.5980, 43.0480)
+for a in np.linspace(0, 2 * np.pi, 13)[:-1]:
+    put('cipresso', cx_ + 7 * np.cos(a), cy_ + 7 * np.sin(a), s=rng.uniform(1.0, 1.25))
+put('cipresso', cx_, cy_, s=1.3)
+with open(f'{OUT}/borghi.csv', 'w') as fo:
+    fo.write('Name,Tipo,X,Y,Z,Yaw,SX,SY,SZ,Borgo\n')
+    for i, (tp, x, y, yaw, sx, sy, sz, nm) in enumerate(borgo):
+        if not (5 < x < SIZE - 5 and 5 < y < SIZE - 5): continue
+        # base alla quota più bassa sotto la pianta, per non lasciare l'edificio sospeso
+        zz = min(hat(np.clip(x + dx, 0, SIZE - 1), np.clip(y + dy, 0, SIZE - 1)) for dx in (-sx / 2, sx / 2) for dy in (-sy / 2, sy / 2)) - 0.5
+        X, Y, Z = ue(x, y, zz)
+        fo.write(f'{tp}{i},{tp},{X:.0f},{Y:.0f},{Z:.0f},{yaw:.1f},{sx * 100:.0f},{sy * 100:.0f},{sz * 100:.0f},{nm}\n')
+
 # casali sulle sommità vicino al percorso (vista), con cipressi e uliveti
-loc = (H == maximum_filter(H, size=int(500 / Q))) & (wood < 0.3)
+loc = (H == maximum_filter(H, size=int(260 / Q))) & (wood < 0.3)
 cand = np.argwhere(loc)
 rtree = cKDTree(np.c_[rx, ry])
 for (r, c) in cand:
     xm, ym = c * Q, r * Q
     d, k = rtree.query([xm, ym])
-    if 120 < d < 1800 and rng.random() < 0.8:
+    if 90 < d < 1500 and rng.random() < 0.85 and all(np.hypot(xm - a_, ym - b_) > 350 for a_, b_ in TOWN_XY):
         yaw = rng.uniform(0, 360); put('casale', xm, ym, yaw=yaw, s=rng.uniform(0.9, 1.2))
+        if rng.random() < 0.7:   # annesso / fienile
+            a = np.radians(yaw) + rng.choice([np.pi / 2, -np.pi / 2]); rr = rng.uniform(16, 24)
+            put('annesso', xm + np.cos(a) * rr, ym + np.sin(a) * rr, yaw=yaw + rng.choice([0, 90]), s=rng.uniform(0.8, 1.1))
         for j in range(rng.integers(3, 9)):
             a = rng.uniform(0, 2 * np.pi); rr = rng.uniform(25, 45)
             put('cipresso', xm + np.cos(a) * rr, ym + np.sin(a) * rr, s=rng.uniform(0.8, 1.2))
@@ -170,6 +305,49 @@ for pi_ in np.where(crop == 2)[0][:400]:
         xm, ym = (sx + rng.normal(0, 12)) * Q, (sy + rng.normal(0, 12)) * Q
         r_, c_ = int(np.clip(ym / Q, 0, N - 1)), int(np.clip(xm / Q, 0, N - 1))
         if pid[r_, c_] == pi_ and dist[r_, c_] > 15: put('rotoballa', xm, ym, s=1.0, zoff=0.6)
+# vegetazione ripariale (pioppi, salici) lungo fossi e fiume, ponti dove la strada li attraversa
+for pts, kd in river_lines:
+    for k_ in range(0, len(pts) - 1, 2):
+        a = kd[k_]
+        if a < 1.0: continue
+        x, y = pts[k_]; tx, ty = pts[k_ + 1] - pts[k_]; nrm = np.hypot(tx, ty) or 1
+        nx_, ny_ = -ty / nrm, tx / nrm
+        wdt = float(np.clip(1.5 + 2.2 * np.sqrt(a), 2.0, 22.0))
+        for side in (-1, 1):
+            if rng.random() < (0.85 if a > TORRENTE_KM2 else 0.5):
+                off = wdt / 2 + rng.uniform(2, 7)
+                xx, yy = x + nx_ * off * side, y + ny_ * off * side
+                r_, c_ = int(yy / Q), int(xx / Q)
+                if 0 <= r_ < N and 0 <= c_ < N and not (near[r_, c_] and dist[r_, c_] < 10):
+                    put('pioppo' if rng.random() < 0.55 else 'salice', xx, yy, s=rng.uniform(0.8, 1.25))
+for x, y, a in bridges:
+    k = rtree.query([x, y])[1]
+    yaw = float(np.degrees(np.arctan2(T[k, 1], T[k, 0])))
+    put('ponte', x, y, yaw=yaw, s=float(np.clip(1.5 + 2.2 * np.sqrt(a), 6, 30)) / 6.0)
+# tracciati dei corsi d'acqua per nastri d'acqua in UE (solo torrenti/fiume)
+with open(f'{OUT}/fiumi.csv', 'w') as fo:
+    fo.write('Line,Idx,X,Y,Z,Width_m,Km2\n')
+    li = 0
+    for pts, kd in river_lines:
+        if kd.max() < TORRENTE_KM2: continue
+        for i, ((x, y), a) in enumerate(zip(pts, kd)):
+            if not (0 < x < SIZE and 0 < y < SIZE) or a < TORRENTE_KM2: continue
+            X, Y, Z = ue(x, y, hat(x, y) + 0.15)
+            fo.write(f'{li},{i},{X:.0f},{Y:.0f},{Z:.0f},{np.clip(1.5 + 2.2 * np.sqrt(a), 2, 22) * 0.6:.1f},{a:.1f}\n')
+        li += 1
+# dentro i borghi niente bosco, querce, rotoballe, ulivi; suolo color pietra/coppi nella colormap
+_tw = [(*ll2m(lo, la), R0) for lo, la, R0, *_ in TOWNS.values()]
+for kind in ('bosco', 'quercia', 'rotoballa', 'olivo', 'pioppo', 'salice'):
+    if kind in rows:
+        rows[kind] = [r for r in rows[kind] if all(np.hypot(r[0] / 100 - a, r[1] / 100 - b_) > R0 + 25 for a, b_, R0 in _tw)]
+_img = np.asarray(Image.open(f'{OUT}/colormap_4096.png')).astype(float)
+_sc = 4096 / SIZE
+_yy, _xx = np.mgrid[0:4096, 0:4096]
+for a, b_, R0 in _tw:
+    d_ = np.hypot(_xx / _sc - a, _yy / _sc - b_)
+    w_ = np.clip(1 - (d_ - R0) / 25, 0, 1)[..., None] * 0.85
+    _img = _img * (1 - w_) + np.array([168, 140, 112]) * w_
+Image.fromarray(np.clip(_img, 0, 255).astype(np.uint8)).save(f'{OUT}/colormap_4096.png')
 for kind, lst in rows.items():
     with open(f'{OUT}/pos_{kind}.csv', 'w') as fo:
         fo.write('Name,X,Y,Z,Yaw,Scale\n')
