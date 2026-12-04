@@ -126,6 +126,7 @@ def accesso(ter):
     S = np.array([[float(r["x"]), float(r["y"]), float(r["z"])] for r in rows if r["tipo"] == "strada"]) - O
     Wd = [float(r["larghezza"] or 4) for r in rows if r["tipo"] == "strada"]
     T = np.array([[float(r["x"]), float(r["y"]), float(r["z"])] for r in rows if r["tipo"] == "terrazza"]).reshape(-1, 3) - O
+    Pd = np.array([[float(r["x"]), float(r["y"]), float(r["z"])] for r in rows if r["tipo"] == "pendio"]).reshape(-1, 3) - O
     muri = {}
     for r in rows:
         if r["tipo"] == "muro":
@@ -135,7 +136,7 @@ def accesso(ter):
     # ma un versante a gradoni interpolato dalle quote della strada (Bohn: strada retta da terrazzamenti e muri)
     from scipy.interpolate import griddata
     from scipy.spatial import ConvexHull
-    P = [S[k] + t * (S[k + 1] - S[k]) for k in range(len(S) - 1) for t in np.linspace(0, 1, 12)] + [t for t in T]
+    P = [S[k] + t * (S[k + 1] - S[k]) for k in range(len(S) - 1) for t in np.linspace(0, 1, 12)] + [t for t in T] + [p + (0, 0, 0.5) for p in Pd]
     P = np.array(P); h = ConvexHull(P[:, :2]); cx, cy = P[h.vertices, :2].mean(0)
     hull = np.array([(x + 6 * (x - cx) / np.hypot(x - cx, y - cy), y + 6 * (y - cy) / np.hypot(x - cx, y - cy)) for x, y in P[h.vertices, :2]])
     inv = Path(hull).contains_points(np.c_[lx.ravel(), ly.ravel()]).reshape(lx.shape)
