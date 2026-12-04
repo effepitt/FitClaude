@@ -179,9 +179,9 @@ edge = (maximum_filter(pid, 3) != pid) | (maximum_filter(-pid, 3) != -pid)
 col[edge] = col[edge] * 0.8 + np.array([90, 95, 55]) * 0.2
 WOODCOL = np.array([62, 72, 40], float); ROADCOL = np.array([206, 192, 160], float)
 col = col * (1 - wood[..., None]) + WOODCOL * wood[..., None]
-BEDCOL = np.array([150, 146, 128], float); WATERCOL = np.array([92, 108, 104], float)
+BEDCOL = np.array([126, 122, 106], float); WATERCOL = np.array([92, 108, 104], float)
 bed_s = gaussian_filter(bed, 0.8); water_s = gaussian_filter(water, 0.8); riva_s = gaussian_filter(riva, 1.0)
-RIVACOL = np.array([104, 96, 70], float)
+RIVACOL = np.array([80, 84, 54], float)     # scarpata: terra umida ed erba bassa
 col = col * (1 - 0.55 * riva_s[..., None]) + RIVACOL * 0.55 * riva_s[..., None]
 col = col * (1 - 0.6 * bed_s[..., None]) + BEDCOL * 0.6 * bed_s[..., None]
 col = col * (1 - water_s[..., None]) + WATERCOL * water_s[..., None]

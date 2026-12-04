@@ -12,8 +12,20 @@ print('percorso', conv(f'{OUT}/percorso_spline.csv', f'{DST}/CT_Percorso.csv', [
 import json
 for n in json.load(open(f'{OUT}/meta.json'))['counts']:
     print(n, conv(f'{OUT}/pos_{n}.csv', f'{DST}/CT_Pos_{n.capitalize()}.csv', ['X', 'Y', 'Z', 'Yaw', 'Scale']))
+# v3: sassi in 3 varianti di mesh (righe alternate)
+if os.path.exists(f'{OUT}/pos_sasso.csv'):
+    rows = list(csv.DictReader(open(f'{OUT}/pos_sasso.csv')))
+    for k in range(3):
+        rr = rows[k::3]
+        with open(f'{DST}/CT_Pos_Sasso{k + 1}.csv', 'w') as f:
+            f.write('Name,' + ','.join(str(i) for i in range(len(rr))) + '\n')
+            for fld in ['X', 'Y', 'Z', 'Yaw', 'Scale']: f.write(fld + ',' + ','.join(r[fld] for r in rr) + '\n')
+        print('sasso', k + 1, len(rr))
 m = [np.array(Image.open(f'{OUT}/mask_{k}_4096.png')) for k in ('road', 'field', 'wood')]
 Image.fromarray(np.dstack(m).astype(np.uint8)).save(f'{DST}/T_Maschere_RGB.png')
+# v3: R = scarpata delle rive, G = acqua (per il materiale del landscape)
+m2 = [np.array(Image.open(f'{OUT}/mask_{k}_4096.png')) for k in ('riva', 'water')]
+Image.fromarray(np.dstack(m2 + [np.zeros_like(m2[0])]).astype(np.uint8)).save(f'{DST}/T_Maschere2_RGB.png')
 
 # v2: borghi (per mesh) e borghi lontani -> CurveTable con righe X,Y,Z,Yaw,SX,SY,SZ
 MESH = {'casa': 'Casa', 'chiesa': 'Chiesa', 'cappella': 'Chiesa', 'campanile': 'Campanile', 'torre': 'Torre', 'mura': 'Mura'}
