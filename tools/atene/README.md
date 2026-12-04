@@ -17,3 +17,8 @@ Tempio dorico periptero parametrico, primo caso il Partenone. Genera tre livelli
 Misure del Partenone da Penrose 1888 (estratte dalle tavole il 4/12/2026; aggetto del geison e colonne del pronao ancora stimati).
 Policromia ipotetica (triglifi e mutuli blu, tenia e sima rosse, timpano blu).
 Mancano ancora: sculture di frontoni e metope, cella interna e statua di Atena, cassettoni.
+
+## blender/propilei.py
+Propilei di Mnesicle da Bohn 1882: portici dorici esastili est e ovest (interassi 3,385/3,628/5,440), muro delle cinque porte,
+sala ovest con 6 colonne ioniche, dislivello di 1,765 m, tetti a due quote. Ali (Pinacoteca e ala sud) e rampa semplificate e stimate,
+da verificare sui DWG del CSA Propylaea Project. LOD0 ~256k, LOD1 ~21k, LOD2 ~4k triangoli.

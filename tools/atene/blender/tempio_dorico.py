@@ -362,7 +362,7 @@ def esporta(coll, path):
     bpy.ops.export_scene.gltf(filepath=path, use_selection=True, export_format="GLB", export_yup=True)
 
 
-def render(coll_list, path, cam_loc, target, res=(1600, 900)):
+def render(coll_list, path, cam_loc, target, res=(1600, 900), suolo_z=-0.01):
     sc = bpy.context.scene
     for c in bpy.data.collections:
         c.hide_render = c not in coll_list
@@ -384,7 +384,7 @@ def render(coll_list, path, cam_loc, target, res=(1600, 900)):
         w.node_tree.nodes["Background"].inputs[0].default_value = (0.55, 0.70, 0.95, 1)
         w.node_tree.nodes["Background"].inputs[1].default_value = 0.6
         me = bpy.data.meshes.new("Suolo")
-        me.from_pydata([(-200, -200, -0.01), (200, -200, -0.01), (200, 200, -0.01), (-200, 200, -0.01)], [], [(0, 1, 2, 3)])
+        me.from_pydata([(-200, -200, suolo_z), (200, -200, suolo_z), (200, 200, suolo_z), (-200, 200, suolo_z)], [], [(0, 1, 2, 3)])
         m = bpy.data.materials.new("roccia"); m.use_nodes = True
         m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.45, 0.40, 0.33, 1)
         me.materials.append(m)
