@@ -1,6 +1,7 @@
 """BP_Camminata: sottofondo 2D (vento, allodole, cornacchie) che parte da punti casuali dei loop,
-passi sulla ghiaia sincronizzati con l'animazione dei compagni (contatti del piede in A_Camminata: 0,1 s + k*0,375 s
-su 1,5 s, ricavati dalle ossa foot_l/foot_r), spazializzati su ciascun compagno; i passi di chi cammina (2D) seguono
+passi sulla ghiaia sincronizzati con l'animazione dei compagni (contatti del piede in A_Camminata: 0,23 s + k*0,375 s
+su 1,5 s, cioè quando il piede smette di avanzare e la punta tocca terra, misurati sulle ossa foot/ball;
+RitardoPassi, in secondi, sposta tutti i colpi per la regolazione fine), spazializzati su ciascun compagno; i passi di chi cammina (2D) seguono
 la stessa cadenza. Quinn è sfasata di un passo esatto (0,375 s): piede opposto, ma i colpi cadono
 insieme a quelli di Manny e ai propri, così si sente una sola cadenza. Volume generale (VolumeGenerale) via SoundMix."""
 import sys; sys.path.insert(0, '/Users/main/fitclaude-toscana/tools/toscana/ue_assets/ue')
@@ -14,7 +15,7 @@ for nome, snd, vol in SOTTOFONDO:
     c.set_editor_property('sound', unreal.load_asset(f'{A}/{snd}'))
     c.set_editor_property('auto_activate', False)
     c.set_editor_property('volume_multiplier', vol)
-for n in ['VolumeGenerale', 'VolumeSottofondo', 'VolumePassi', 'FasePasso']:
+for n in ['VolumeGenerale', 'VolumeSottofondo', 'VolumePassi', 'FasePasso', 'RitardoPassi']:
     ensure_var(bp, n, 'float')
 for n in ['PassoManny', 'PassoQuinn', 'PassoIo']:
     ensure_var(bp, n, 'int')
@@ -28,12 +29,13 @@ if not EAL.does_asset_exist(f'{A}/ATT_passi'):
 if 'Passi' not in [str(v) for v in BT.list_variables(bp)]:
     BT.add_object_variable(bp, 'Passi', unreal.SoundBase.static_class(), container_type=ContainerType.ARRAY)
 unreal.BlueprintEditorLibrary.compile_blueprint(bp)
-for n in ['VolumeGenerale', 'VolumeSottofondo', 'VolumePassi']:
+for n in ['VolumeGenerale', 'VolumeSottofondo', 'VolumePassi', 'RitardoPassi']:
     unreal.BlueprintEditorLibrary.set_blueprint_variable_instance_editable(bp, n, True)
 cdo = unreal.get_default_object(unreal.BlueprintEditorLibrary.generated_class(bp))
 cdo.set_editor_property('VolumeGenerale', 1.0)
 cdo.set_editor_property('VolumeSottofondo', 1.0)
 cdo.set_editor_property('VolumePassi', 0.5)
+cdo.set_editor_property('RitardoPassi', 0.0)
 cdo.set_editor_property('Passi', [unreal.load_asset(f'{A}/S_passo_ghiaia_{i}') for i in range(1, 5)])
 
 MIX = f'"{A}/SMix_Toscana.SMix_Toscana"'; CLS = f'"{A}/SC_Toscana.SC_Toscana"'
@@ -87,19 +89,19 @@ dsl = f'''
   (Components|Animation|SetPlayRate :self (Variables|Default|GetManny) :Rate r)
   (Components|Animation|SetPlayRate :self (Variables|Default|GetQuinn) :Rate r)
   (Variables|Default|SetFasePasso (Math|Float|%(Float) (+ (Variables|Default|GetFasePasso) (* DeltaSeconds r)) 1.5))
-  (bind iManny (Math|Float|Floor (/ (Math|Float|%(Float) (+ (Components|Animation|GetPosition :self (Variables|Default|GetManny)) 1.4) 1.5) 0.375)))
+  (bind iManny (Math|Float|Floor (/ (Math|Float|%(Float) (+ (Components|Animation|GetPosition :self (Variables|Default|GetManny)) (- 2.77 (Variables|Default|GetRitardoPassi))) 1.5) 0.375)))
   (if (!= iManny (Variables|Default|GetPassoManny))
     (Variables|Default|SetPassoManny iManny)
     (Audio|PlaySoundatLocation :Sound (Utilities|Array|Get(acopy) (Variables|Default|GetPassi) (Math|Random|RandomIntegerinRange :Min 0 :Max 3)) :Location (Transformation|GetWorldLocation :self (Variables|Default|GetManny))
       :VolumeMultiplier (* (Variables|Default|GetVolumePassi) (Math|Random|RandomFloatinRange :Min 0.8 :Max 1.0))
       :PitchMultiplier (Math|Random|RandomFloatinRange :Min 0.92 :Max 1.1) :AttenuationSettings "/Game/Toscana/Audio/ATT_passi.ATT_passi"))
-  (bind iQuinn (Math|Float|Floor (/ (Math|Float|%(Float) (+ (Components|Animation|GetPosition :self (Variables|Default|GetQuinn)) 1.4) 1.5) 0.375)))
+  (bind iQuinn (Math|Float|Floor (/ (Math|Float|%(Float) (+ (Components|Animation|GetPosition :self (Variables|Default|GetQuinn)) (- 2.77 (Variables|Default|GetRitardoPassi))) 1.5) 0.375)))
   (if (!= iQuinn (Variables|Default|GetPassoQuinn))
     (Variables|Default|SetPassoQuinn iQuinn)
     (Audio|PlaySoundatLocation :Sound (Utilities|Array|Get(acopy) (Variables|Default|GetPassi) (Math|Random|RandomIntegerinRange :Min 0 :Max 3)) :Location (Transformation|GetWorldLocation :self (Variables|Default|GetQuinn))
       :VolumeMultiplier (* (Variables|Default|GetVolumePassi) (Math|Random|RandomFloatinRange :Min 0.8 :Max 1.0))
       :PitchMultiplier (Math|Random|RandomFloatinRange :Min 0.92 :Max 1.1) :AttenuationSettings "/Game/Toscana/Audio/ATT_passi.ATT_passi"))
-  (bind iIo (Math|Float|Floor (/ (Math|Float|%(Float) (+ (Components|Animation|GetPosition :self (Variables|Default|GetManny)) 1.4) 1.5) 0.375)))
+  (bind iIo (Math|Float|Floor (/ (Math|Float|%(Float) (+ (Components|Animation|GetPosition :self (Variables|Default|GetManny)) (- 2.77 (Variables|Default|GetRitardoPassi))) 1.5) 0.375)))
   (if (!= iIo (Variables|Default|GetPassoIo))
     (Variables|Default|SetPassoIo iIo)
     (Audio|PlaySound2D :Sound (Utilities|Array|Get(acopy) (Variables|Default|GetPassi) (Math|Random|RandomIntegerinRange :Min 0 :Max 3))
