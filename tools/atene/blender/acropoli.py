@@ -125,7 +125,7 @@ def accesso(ter):
     O = np.array([ORIGINE[0], ORIGINE[1], 0.0])
     S = np.array([[float(r["x"]), float(r["y"]), float(r["z"])] for r in rows if r["tipo"] == "strada"]) - O
     Wd = [float(r["larghezza"] or 4) for r in rows if r["tipo"] == "strada"]
-    T = np.array([[float(r["x"]), float(r["y"]), float(r["z"])] for r in rows if r["tipo"] == "terrazza"]) - O
+    T = np.array([[float(r["x"]), float(r["y"]), float(r["z"])] for r in rows if r["tipo"] == "terrazza"]).reshape(-1, 3) - O
     muri = {}
     for r in rows:
         if r["tipo"] == "muro":
@@ -135,7 +135,7 @@ def accesso(ter):
     # ma un versante a gradoni interpolato dalle quote della strada (Bohn: strada retta da terrazzamenti e muri)
     from scipy.interpolate import griddata
     from scipy.spatial import ConvexHull
-    P = [S[k] + t * (S[k + 1] - S[k]) for k in range(len(S) - 1) for t in np.linspace(0, 1, 12)] + list(T)
+    P = [S[k] + t * (S[k + 1] - S[k]) for k in range(len(S) - 1) for t in np.linspace(0, 1, 12)] + [t for t in T]
     P = np.array(P); h = ConvexHull(P[:, :2]); cx, cy = P[h.vertices, :2].mean(0)
     hull = np.array([(x + 6 * (x - cx) / np.hypot(x - cx, y - cy), y + 6 * (y - cy) / np.hypot(x - cx, y - cy)) for x, y in P[h.vertices, :2]])
     inv = Path(hull).contains_points(np.c_[lx.ravel(), ly.ravel()]).reshape(lx.shape)
@@ -144,10 +144,11 @@ def accesso(ter):
     Zi = np.where(np.isnan(Zi), Zn, Zi)
     dist = distance_transform_edt(inv, sampling=ter.passo); f = np.clip(dist / 6.0, 0, 1)
     ter.Z = np.where(inv, ter.Z * (1 - f) + gaussian_filter(Zi, 1.5) * f, ter.Z)
-    # terrazza: piano ai minimi quadrati sui 4 vertici
-    A = np.c_[T[:, 0], T[:, 1], np.ones(len(T))]; c = np.linalg.lstsq(A, T[:, 2], rcond=None)[0]
-    dentro = Path(T[:, :2]).contains_points(np.c_[lx.ravel(), ly.ravel()]).reshape(lx.shape)
-    ter.Z[dentro] = (c[0] * lx + c[1] * ly + c[2])[dentro]
+    # terrazza (se presente): piano ai minimi quadrati sui vertici
+    if len(T) >= 3:
+        A = np.c_[T[:, 0], T[:, 1], np.ones(len(T))]; c = np.linalg.lstsq(A, T[:, 2], rcond=None)[0]
+        dentro = Path(T[:, :2]).contains_points(np.c_[lx.ravel(), ly.ravel()]).reshape(lx.shape)
+        ter.Z[dentro] = (c[0] * lx + c[1] * ly + c[2])[dentro]
     # strada: distanza dalla polilinea e quota interpolata
     D = np.full(lx.shape, np.inf); Zs = np.zeros(lx.shape); Wl = np.zeros(lx.shape)
     for k in range(len(S) - 1):
@@ -277,7 +278,7 @@ if __name__ == "__main__":
     cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam")); sc.collection.objects.link(cam); sc.camera = cam
     viste = [("acropoli_da_sudovest", (-330, -260, 260), (-40, 20, 140), 40),
              ("propilei_da_ovest", (-235, -45, 156), (-140, 5, 136), 36),
-             ("accesso_da_sudovest", (-250, -110, 150), (-175, -10, 128), 35),
+             ("accesso_da_sudovest", (-215, -60, 150), (-150, 15, 136), 32),
              ("acropoli_dalla_pnice", (-420, -60, 135), (-60, 30, 150), 55),
              ("acropoli_dall_areopago", (-250, 125, 124), (-40, 10, 143), 45),
              ("acropoli_da_nordest", (330, 330, 190), (0, 20, 135), 45),
