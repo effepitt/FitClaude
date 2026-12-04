@@ -4,7 +4,7 @@ unreal.EditorAssetLibrary.delete_asset('/Game/Toscana/Blueprint/BP_PercorsoTosca
 bp = get_bp('BP_PercorsoToscana', unreal.Actor)
 sp = add_comp(bp, unreal.SplineComponent, 'Percorso')
 ensure_var(bp, 'NumPunti', 'int'); ensure_var(bp, 'Blocco', 'int')
-set_default(bp, 'NumPunti', 3282); set_default(bp, 'Blocco', 500)
+set_default(bp, 'NumPunti', sum(1 for _ in open('/Users/main/fitclaude-toscana/tools/toscana/out/percorso_spline.csv')) - 1); set_default(bp, 'Blocco', 500)
 g = BT.get_graph(bp, 'UserConstructionScript')
 print([list(BT.find_node_types(g, f))[:4] for f in ['GetPercorso', 'GetNumPunti', 'Integer|Min', 'Min(Integer)']])
 CT = '"/Game/Toscana/Dati/CT_Percorso.CT_Percorso"'

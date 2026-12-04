@@ -4,7 +4,8 @@ import json
 _N = json.load(open('/Users/main/fitclaude-toscana/tools/toscana/out/meta.json'))['counts']
 TIPI = [  # nome, mesh, n (da meta.json), cull (cm)
     ('Bosco', 'SM_AlberoBosco', _N['bosco'], 150000), ('Quercia', 'SM_Quercia', _N['quercia'], 200000), ('Olivo', 'SM_Olivo', _N['olivo'], 200000),
-    ('Cipresso', 'SM_Cipresso', _N['cipresso'], 600000), ('Casale', 'SM_Casale', _N['casale'], 600000), ('Rotoballa', 'Megascans/SM_MS_Rotoballa', _N['rotoballa'], 120000)]
+    ('Cipresso', 'SM_Cipresso', _N['cipresso'], 600000), ('Casale', 'SM_Casale', _N['casale'], 600000), ('Rotoballa', 'Megascans/SM_MS_Rotoballa', _N['rotoballa'], 120000),
+    ('Annesso', 'V2/SM_Annesso', _N['annesso'], 600000), ('Pioppo', 'V2/SM_Pioppo', _N['pioppo'], 200000), ('Salice', 'V2/SM_Salice', _N['salice'], 170000)]
 unreal.EditorAssetLibrary.delete_asset('/Game/Toscana/Blueprint/BP_VegetazioneToscana')
 bp = get_bp('BP_VegetazioneToscana', unreal.Actor)
 for nome, mesh, n, cull in TIPI:
