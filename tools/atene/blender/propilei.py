@@ -15,9 +15,10 @@ PROPILEI = dict(
     nome="Propilei",
     # portici dorici esastili est e ovest
     interassi=(3.385, 3.628, 5.440, 3.628, 3.385),
-    d_inf=1.558, d_sup=1.216, h_est=8.570, h_ovest=8.810,
+    d_inf=1.545, d_sup=1.22, h_est=8.59,          # colonna SE da PRcbSEco (CSA); Bohn 1,558/1,216/8,57
+    h_ovest=8.810,
     inclinazione=8.57 / 114, entasi=0.019,
-    h_echino=0.40, h_abaco=0.291, abaco=1.66,
+    h_echino=0.29, h_abaco=0.31, abaco=1.67,
     h_architrave=1.150, h_tenia=0.10, h_fregio=1.164, l_triglifo=0.709, h_geison=0.413, aggetto_geison=0.50,
     pendenza=math.radians(13.3),
     # corpo centrale
@@ -27,11 +28,12 @@ PROPILEI = dict(
     ionico_d=(1.035, 0.881), ionico_h=10.290, ionico_scan=24,
     gradini_ovest=(0.325, 0.297, 0.297, 0.297), pedata=0.60,
     # ali: Pinacoteca dai DXF del CSA Propylaea Project (PRnwWING, (c) CSA 2009, solo come misure), ala sud stimata
-    pinacoteca=(10.75, 8.95), muro_pin=0.73,           # interno; spessore stimato (cornice a L ~12,2 m)
+    pinacoteca=(10.75, 8.95), muro_pin=0.60,           # interno; spessore stimato (travi: muro >= 0,53)
     h_muro_pin=7.41, h_cornice_pin=0.38,               # coronamento interno 106,69-107,41; cornice PRcor 0,38
     porta_pin=(4.87, 7.21, 4.87),                      # luce x dalla faccia interna ovest; h (100,06-104,93)
     finestre_pin=((2.19, 3.01), (8.54, 9.35)), finestre_z=(2.47, 4.93),
-    portico_pin=5.90, h_anta_pin=5.40,                 # anta ovest: 5,90 oltre la faccia interna del muro sud, z max 105,40
+    portico_pin=5.90, h_anta_pin=5.40,
+    gronda_pin=(12.12, 16.70), pendenza_pin=math.radians(11.5),   # PRnwROOF: padiglione a N, S, O; niente falda a est                 # anta ovest: 5,90 oltre la faccia interna del muro sud, z max 105,40
     ala_sud=(5.2, 8.0), d_ali=1.03, h_ali=5.40,
 )
 
@@ -274,13 +276,16 @@ def pinacoteca(M, P, Pa, xw0, y_front, zb, lod):
     for k in range(n + 1):
         xt = xe0 + lt / 2 + k * (xe1 - xe0 - lt) / n
         M.box("blu", xt - lt / 2, ya + 0.02, zb + ha + 0.78, xt + lt / 2, ya + 0.12, zb + H - 0.02)
-    zc = zb + H; hc = P["h_cornice_pin"]; ag = 0.35
-    M.box("marmo", xe0 - ag, y_front - ag + 0.2, zc, xe1 + ag, ye1 + ag, zc + hc)
-    zr = zc + hc; hr = 1.6
-    x0, x1, y0, y1 = xe0 - ag, xe1 + ag, y_front - ag + 0.2, ye1 + ag
-    ym = (y0 + y1) / 2; dx = ym - y0
-    v = [(x0, y0, zr), (x1, y0, zr), (x1, y1, zr), (x0, y1, zr), (x0 + dx, ym, zr + hr), (x1 - dx, ym, zr + hr)]
-    M.faces("tegole", v, [(0, 1, 5, 4), (2, 3, 4, 5), (1, 2, 5), (3, 0, 4)])
+    zc = zb + H; hc = P["h_cornice_pin"]
+    Lg, Wg = P["gronda_pin"]
+    x0, x1 = xe1 - Lg, xe1                       # gronda: a est si appoggia all'edificio centrale
+    ym = (y_front + ye1) / 2; y0, y1 = ym - Wg / 2, ym + Wg / 2
+    M.box("marmo", x0, y0, zc, x1, y1, zc + hc)
+    zr = zc + hc; hr = (Wg / 2) * math.tan(P["pendenza_pin"])
+    dx = Wg / 2                                  # falda ovest con la stessa pendenza
+    v = [(x0, y0, zr), (x1, y0, zr), (x1, y1, zr), (x0, y1, zr), (x0 + dx, ym, zr + hr), (x1, ym, zr + hr)]
+    M.faces("tegole", v, [(0, 1, 5, 4), (2, 3, 4, 5), (3, 0, 4)])
+    M.faces("marmo", v, [(1, 2, 5)])            # testata est (nascosta dall'edificio centrale)
 
 
 def crea(P, lod):
