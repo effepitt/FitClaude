@@ -1,0 +1,30 @@
+# Accesso classico ai Propilei (schema da Bohn pp. 30, 35-39; tornanti bassi proposti per pendenza <= 13%). EPSG:2100, +-5 m.
+# tipo: strada (x,y,z,larghezza del tratto successivo) | terrazza (poligono, z superficie) | muro (polilinea, z cima)
+tipo,id,x,y,z,larghezza
+strada,V0_bivio,475616.6,4202372.2,116.00,5.0
+strada,V1,475626.0,4202394.7,118.74,5.0
+strada,V2,475644.8,4202374.3,121.86,5.0
+strada,V3,475653.3,4202400.7,124.98,5.0
+strada,V4,475670.2,4202379.8,127.99,5.0
+strada,V5,475675.5,4202402.5,130.60,5.0
+strada,V6,475684.4,4202385.0,132.81,4.5
+strada,V7_SO_pyrgos,475685.7,4202395.5,134.00,4.5
+strada,V8_NO_pyrgos,475683.5,4202405.8,135.00,4.0
+strada,V9,475683.2,4202425.7,137.55,4.0
+strada,V10,475687.6,4202428.7,138.23,4.0
+strada,V11_scaletta_Nike,475696.2,4202413.2,140.50,4.0
+strada,V12_esastilo,475702.0,4202421.6,141.64,4.0
+terrazza,T,475680.8,4202406.2,134.0,
+terrazza,T,475668.1,4202403.4,128.0,
+terrazza,T,475663.3,4202425.4,128.0,
+terrazza,T,475678.4,4202428.7,134.5,
+muro,trasv_inf,475689.1,4202408.0,141.0,
+muro,trasv_inf,475686.8,4202423.4,138.9,
+muro,trasv_sup,475690.4,4202430.3,141.3,
+muro,trasv_sup,475696.4,4202419.3,141.5,
+muro,terr_sud,475680.8,4202406.2,134.0,
+muro,terr_sud,475668.1,4202403.4,128.5,
+muro,terr_nord,475678.4,4202428.7,134.5,
+muro,terr_nord,475663.3,4202425.4,128.5,
+muro,nicchie,475688.0,4202396.7,134.6,
+muro,nicchie,475682.1,4202395.4,134.6,

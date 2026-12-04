@@ -16,6 +16,8 @@ from pyproj import Transformer
 from mathutils.bvhtree import BVHTree
 from scipy.ndimage import distance_transform_edt, gaussian_filter
 import roccia as rc
+import tempio_dorico as td
+from matplotlib.path import Path
 
 ORIGINE = (475838.0, 4202403.0)      # Partenone = origine locale (EPSG:2100)
 CONV = 0.17                          # da azimut vero ad azimut di griglia (gradi)
@@ -117,6 +119,78 @@ class Terreno:
             f.write(self.Z[::-1].astype(np.float32), 1)
 
 
+def accesso(ter):
+    """Strada d'accesso ai Propilei, terrazza inferiore e muri (dati/accesso_propilei.csv); adatta il terreno."""
+    rows = rc.leggi("accesso_propilei.csv")
+    O = np.array([ORIGINE[0], ORIGINE[1], 0.0])
+    S = np.array([[float(r["x"]), float(r["y"]), float(r["z"])] for r in rows if r["tipo"] == "strada"]) - O
+    Wd = [float(r["larghezza"] or 4) for r in rows if r["tipo"] == "strada"]
+    T = np.array([[float(r["x"]), float(r["y"]), float(r["z"])] for r in rows if r["tipo"] == "terrazza"]) - O
+    muri = {}
+    for r in rows:
+        if r["tipo"] == "muro":
+            muri.setdefault(r["id"], []).append(np.array([float(r["x"]), float(r["y"]), float(r["z"])]) - O)
+    lx, ly = np.meshgrid(ter.xs, ter.ys)
+    # pendio costruito: dentro l'inviluppo della strada e della terrazza (+6 m) niente parete di roccia,
+    # ma un versante a gradoni interpolato dalle quote della strada (Bohn: strada retta da terrazzamenti e muri)
+    from scipy.interpolate import griddata
+    from scipy.spatial import ConvexHull
+    P = [S[k] + t * (S[k + 1] - S[k]) for k in range(len(S) - 1) for t in np.linspace(0, 1, 12)] + list(T)
+    P = np.array(P); h = ConvexHull(P[:, :2]); cx, cy = P[h.vertices, :2].mean(0)
+    hull = np.array([(x + 6 * (x - cx) / np.hypot(x - cx, y - cy), y + 6 * (y - cy) / np.hypot(x - cx, y - cy)) for x, y in P[h.vertices, :2]])
+    inv = Path(hull).contains_points(np.c_[lx.ravel(), ly.ravel()]).reshape(lx.shape)
+    Zi = griddata(P[:, :2], P[:, 2] - 0.5, (lx, ly), method="linear")
+    Zn = griddata(P[:, :2], P[:, 2] - 0.5, (lx, ly), method="nearest")
+    Zi = np.where(np.isnan(Zi), Zn, Zi)
+    dist = distance_transform_edt(inv, sampling=ter.passo); f = np.clip(dist / 6.0, 0, 1)
+    ter.Z = np.where(inv, ter.Z * (1 - f) + gaussian_filter(Zi, 1.5) * f, ter.Z)
+    # terrazza: piano ai minimi quadrati sui 4 vertici
+    A = np.c_[T[:, 0], T[:, 1], np.ones(len(T))]; c = np.linalg.lstsq(A, T[:, 2], rcond=None)[0]
+    dentro = Path(T[:, :2]).contains_points(np.c_[lx.ravel(), ly.ravel()]).reshape(lx.shape)
+    ter.Z[dentro] = (c[0] * lx + c[1] * ly + c[2])[dentro]
+    # strada: distanza dalla polilinea e quota interpolata
+    D = np.full(lx.shape, np.inf); Zs = np.zeros(lx.shape); Wl = np.zeros(lx.shape)
+    for k in range(len(S) - 1):
+        (x0, y0, z0), (x1, y1, z1) = S[k], S[k + 1]
+        dx, dy = x1 - x0, y1 - y0
+        t = np.clip(((lx - x0) * dx + (ly - y0) * dy) / (dx * dx + dy * dy), 0, 1)
+        d = np.hypot(lx - x0 - t * dx, ly - y0 - t * dy); m = d < D
+        D[m] = d[m]; Zs[m] = (z0 + t * (z1 - z0))[m]; Wl[m] = Wd[k]
+    h = Wl / 2 + 0.7
+    f = np.clip(1 - (D - h) / 5.0, 0, 1); f = f * f * (3 - 2 * f)        # raccordo di 5 m (scarpata)
+    ter.Z = np.where(D <= h, Zs - 0.35, ter.Z * (1 - f) + (Zs - 0.35) * f)
+    # mesh della strada con muretti di sponda
+    M = td.Mesh(); n = len(S); N = np.zeros((n, 2))
+    for k in range(n):
+        a = S[max(k - 1, 0), :2]; b = S[min(k + 1, n - 1), :2]; d = (b - a) / np.linalg.norm(b - a); N[k] = (-d[1], d[0])
+    def striscia(mat, o0, o1, dz0, dz1):
+        V, F = [], []
+        for k in range(n):
+            x, y, z = S[k]; w = Wd[min(k, n - 2)] / 2
+            for o, dzz in ((o0(w), dz0), (o1(w), dz0), (o1(w), dz1), (o0(w), dz1)):
+                V.append((x + N[k, 0] * o, y + N[k, 1] * o, z + dzz))
+        for k in range(n - 1):
+            a, b = 4 * k, 4 * (k + 1)
+            F += [(a + 3, a + 2, b + 2, b + 3), (a, b, b + 1, a + 1), (a, a + 3, b + 3, b), (a + 1, b + 1, b + 2, a + 2)]
+        M.faces(mat, V, F)
+    striscia("strada", lambda w: -w, lambda w: w, -0.6, 0.0)
+    for s in (-1, 1):
+        striscia("mura", lambda w, s=s: s * w, lambda w, s=s: s * (w + 0.5), -1.5, 0.8)
+    for pts in muri.values():
+        (x0, y0, z0), (x1, y1, z1) = pts
+        L = math.hypot(x1 - x0, y1 - y0); ux, uy = (x1 - x0) / L, (y1 - y0) / L; px, py = -uy * 0.45, ux * 0.45
+        zb0, zb1 = ter.quota(x0, y0) - 2, ter.quota(x1, y1) - 2
+        V = [(x0 - px, y0 - py, zb0), (x0 + px, y0 + py, zb0), (x1 + px, y1 + py, zb1), (x1 - px, y1 - py, zb1),
+             (x0 - px, y0 - py, z0), (x0 + px, y0 + py, z0), (x1 + px, y1 + py, z1), (x1 - px, y1 - py, z1)]
+        M.faces("mura", V, [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
+    coll = bpy.context.scene.collection
+    for mat, (V, F) in M.parti.items():
+        me = bpy.data.meshes.new("Accesso_" + mat); me.from_pydata(V, [], F); me.validate(); me.update()
+        m = bpy.data.materials.new(mat); m.use_nodes = True
+        m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.36, 0.31, 0.24, 1) if mat == "strada" else (0.40, 0.34, 0.26, 1)
+        me.materials.append(m); coll.objects.link(bpy.data.objects.new(me.name, me))
+
+
 def mat_roccia():
     m = bpy.data.materials.new("roccia"); m.use_nodes = True
     nt = m.node_tree; bs = nt.nodes["Principled BSDF"]; bs.inputs["Roughness"].default_value = 0.9
@@ -187,6 +261,7 @@ if __name__ == "__main__":
         bpy.context.view_layer.update()
         print(f"{nome}: locale ({lx:.1f}, {ly:.1f}) z0 {z0:.1f}  terreno prima {ter.quota(lx, ly):.1f}")
         ter.appoggia(e, z0, raccordo=12.0 if nome == "propilei" else 4.0)   # Propilei: terrazza della rampa
+    accesso(ter)
     ter.mesh()
     if ter.mura is not None:
         mura_mesh(ter)
@@ -201,7 +276,8 @@ if __name__ == "__main__":
     sc.view_settings.view_transform = "AgX"
     cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam")); sc.collection.objects.link(cam); sc.camera = cam
     viste = [("acropoli_da_sudovest", (-330, -260, 260), (-40, 20, 140), 40),
-             ("propilei_da_ovest", (-215, -30, 152), (-135, 10, 140), 38),
+             ("propilei_da_ovest", (-235, -45, 156), (-140, 5, 136), 36),
+             ("accesso_da_sudovest", (-250, -110, 150), (-175, -10, 128), 35),
              ("acropoli_dalla_pnice", (-420, -60, 135), (-60, 30, 150), 55),
              ("acropoli_dall_areopago", (-250, 125, 124), (-40, 10, 143), 45),
              ("acropoli_da_nordest", (330, 330, 190), (0, 20, 135), 45),

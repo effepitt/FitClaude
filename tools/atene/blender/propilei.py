@@ -40,11 +40,14 @@ PROPILEI = dict(
     # ovest della Pinacoteca; sala chiusa a sud, aperta a ovest; pavimento ~ sala ovest (142,59)
     interasse_sud=2.503, d_sud=1.105, h_sud=5.838, prof_sud=6.243, muro_sud=(8.968, 0.843), muro_est_sud=0.89,
     pilastro_sud=(1.757, 0.90),
-    # accesso di Mnesicle (Bohn p. 38): strada a tornanti dal Pyrgos di Nike (~134,6) al gradino inferiore
+    # accesso di Mnesicle (Bohn p. 38): strada a tornanti presso il Pyrgos di Nike fino al gradino inferiore
     # dell'esastilo ovest (141,64), tra muri obliqui a ~5 m. Il tracciato di dettaglio non e' noto: questo e' uno schema.
     # punti (dx dal piede dei gradini ovest, y, z locale); z locale = quota - 144,4
-    rampa=((-15.0, -8.6, -9.8), (-37.0, -8.6, -7.7), (-41.0, -4.6, -7.3), (-37.0, -0.6, -6.9),
-           (-9.0, -0.6, -3.9), (-3.0, 0.0, -3.1), (0.0, 0.0, -2.98)),
+    # il piede sta sul pendio aperto a ovest del Pyrgos, alla quota del terreno (~131): sale verso nord lungo il muro
+    # di sostegno inferiore, svolta e torna verso est fino al passaggio centrale
+    # sotto il piede la strada scende sul pendio aperto verso ovest-sud-ovest (Kaupert 110 a ~100 m; Bohn: bivio per
+    # la Pnice e l'Areopago); quote del tratto basso stimate sul pendio
+    rampa=None,                                   # la strada d'accesso e' in acropoli.py (dati/accesso_propilei.csv)
     rampa_larghezza=5.0,
     scaletta_nike=(1.315, 7, 0.32, -2.44),        # larghezza, gradini, pedata, quota del piano del Pyrgos (141,96)
 )
@@ -179,7 +182,8 @@ def costruisci(P, lod):
         z -= a
     M.box("marmo", x_ovest - 1.4 - 4 * P["pedata"], -2.6, z, x_ovest - 1.4, 2.6, -dz - 0.02)       # passaggio centrale in pendio
     x_s = x_ovest - 1.4 - 4 * P["pedata"]
-    rampa(M, [(x_s + dx, y, zz) for dx, y, zz in P["rampa"]], P["rampa_larghezza"])
+    if P["rampa"]:
+        rampa(M, [(x_s + dx, y, zz) for dx, y, zz in P["rampa"]], P["rampa_larghezza"])
     # portici
     zr_e, Yg_e, hp_e, (xa_e, xb_e) = portico_dorico(M, P, x_est, 0.0, P["h_est"], lod, +1)
     zr_o, Yg_o, hp_o, (xa_o, xb_o) = portico_dorico(M, P, x_ovest, -dz, P["h_ovest"], lod, -1)
