@@ -38,6 +38,23 @@ PARTENONE = dict(
     tramezzo_x=-8.6,
 )
 
+HEFESTEION = dict(PARTENONE)
+HEFESTEION.update(
+    # misure da Penrose cap. XI / Tav. XXXV e Stuart vol. 3 (estratte 4/12/2026); "stima" = da verificare
+    nome="Hephaisteion",
+    stilobate=(31.769, 13.719), alzate=(0.360, 0.357), pedata=0.45,
+    colonne=(13, 6), interasse_angolo=(2.35, 2.35), margine_asse=0.64,   # angolo e margine: stime
+    h_colonna=5.710, d_inf=1.001, d_inf_angolo=1.038, d_sup=0.79, prof_scan=0.024,  # d_sup stima
+    entasi=0.007, inclinazione=5.71 / 150,
+    h_echino=0.27, h_abaco=0.17, abaco=1.143, abaco_angolo=1.17,
+    h_architrave=0.835, h_tenia=0.07, h_fregio=0.826, l_triglifo=0.52,
+    h_geison=0.332, aggetto_geison=0.36, pendenza_tetto=math.radians(14.5),
+    curv_lungo=0.032, curv_corto=0.019,
+    cella=(19.0, 7.9), spessore_muro=0.75, gradini_cella=1, alzata_cella=0.20,  # cella: stima
+    pronao_asse=10.6, d_pronao=0.95, d_opistodomo=0.95, colonne_pronao=2, tramezzo_x=-3.5,
+)
+TEMPLI = {"partenone": PARTENONE, "hephaisteion": HEFESTEION}
+
 COLORI = {
     "marmo": (0.86, 0.82, 0.74, 1.0),
     "marmo_scuro": (0.74, 0.70, 0.62, 1.0),   # cella e soffitti, un po' in ombra
@@ -215,14 +232,15 @@ def costruisci(P, lod):
                         M.box(mat, cx - (sporg if nrm[0] < 0 else 0), cy + off - w / 2, z0, cx + (sporg if nrm[0] > 0 else 0), cy + off + w / 2, z1)
                 if lod == 0:
                     pezzo("blu", 0, lt, 0.02, zf, zf + hf * 0.9)
-                    for off in (-0.33, 0, 0.33):
-                        pezzo("blu", off, 0.18, 0.06, zf, zf + hf * 0.9)
+                    for off in (-0.33 * lt / 0.845, 0, 0.33 * lt / 0.845):
+                        pezzo("blu", off, 0.18 * lt / 0.845, 0.06, zf, zf + hf * 0.9)
                     pezzo("blu", 0, lt, 0.07, zf + hf * 0.9, zf + hf)
                     # regula con gocce sotto la tenia
-                    pezzo("rosso", 0, lt, 0.05, zt - 0.06, zt)
+                    q = lt / 0.845
+                    pezzo("rosso", 0, lt, 0.05 * q, zt - 0.06 * q, zt)
                     for j in range(6):
                         off = -lt / 2 + lt * (j + 0.5) / 6
-                        pezzo("marmo", off, 0.07, 0.04, zt - 0.12, zt - 0.06)
+                        pezzo("marmo", off, 0.07 * q, 0.04 * q, zt - 0.12 * q, zt - 0.06 * q)
                 else:
                     pezzo("blu", 0, lt, 0.05, zf, zf + hf)
     # geison orizzontale
@@ -237,14 +255,15 @@ def costruisci(P, lod):
                 s = -lung / 2 + i * lung / n
                 for j in range(3):
                     d = ff + 0.12 + j * (ag - 0.2) / 2.5
+                    kk = P["l_triglifo"] / 0.843
                     for k in range(6):
-                        o = s - 0.36 + k * 0.144
+                        o = s + kk * (-0.36 + k * 0.144)
                         gx = o if dx else X * (ex + d)
                         gy = Y * (ey + d) if dx else o
-                        M.box_c("marmo", gx, gy, zg - 0.05, 0.07, 0.07, 0.05)
+                        M.box_c("marmo", gx, gy, zg - 0.05 * kk, 0.07 * kk, 0.07 * kk, 0.05 * kk)
                 cxm = s if dx else X * (ex + ff + ag / 2)
                 cym = Y * (ey + ff + ag / 2) if dx else s
-                M.box_c("blu", cxm, cym, zg, (0.84 if dx else ag - 0.1), (ag - 0.1 if dx else 0.84), 0.03)
+                M.box_c("blu", cxm, cym, zg, (0.84 * kk if dx else ag - 0.1), (ag - 0.1 if dx else 0.84 * kk), 0.03)
     zr = zg + P["h_geison"]
     # frontoni e tetto
     Xg, Yg = ex + ff + ag, ey + ff + ag
@@ -284,9 +303,10 @@ def costruisci(P, lod):
     # acroteri
     if lod < 2:
         for s in (-1, 1):
-            M.box_c("bronzo", s * Xg, 0, zr + hcol + hr, 0.12, 1.0, 1.5)
+            ka = P["l_triglifo"] / 0.843
+            M.box_c("bronzo", s * Xg, 0, zr + hcol + hr, 0.12, 1.0 * ka, 1.5 * ka)
             for side in (-1, 1):
-                M.box_c("marmo", s * Xg, side * (Yg - 0.4), zr + hr, 0.12, 0.6, 0.9)
+                M.box_c("marmo", s * Xg, side * (Yg - 0.4 * ka), zr + hr, 0.12, 0.6 * ka, 0.9 * ka)
     # soffitto del peristilio (cassettonato semplice)
     M.box("marmo_scuro", -ex + fi, -ey + fi, za - 0.01, ex - fi, ey - fi, za)
     # cella
@@ -403,18 +423,21 @@ if __name__ == "__main__":
     ap.add_argument("--out", required=True)
     ap.add_argument("--lod", type=int, nargs="*", default=[0, 1, 2])
     ap.add_argument("--render", action="store_true")
+    ap.add_argument("--tempio", default="partenone", choices=list(TEMPLI))
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     colls = {}
     for lod in a.lod:
-        c, tris = crea_oggetti(PARTENONE, lod)
+        T = TEMPLI[a.tempio]
+        c, tris = crea_oggetti(T, lod)
         colls[lod] = c
-        p = os.path.join(a.out, f"partenone_LOD{lod}.glb")
+        p = os.path.join(a.out, f"{a.tempio}_LOD{lod}.glb")
         esporta(c, p)
         print(f"LOD{lod}: {tris} triangoli -> {p} ({os.path.getsize(p) / 1e6:.1f} MB)")
     if a.render:
         for lod, c in colls.items():
-            render([c], os.path.join(a.out, f"partenone_LOD{lod}_nordovest.png"), (-58, -38, 9), (0, 0, 9))
+            k = TEMPLI[a.tempio]["stilobate"][0] / 69.537
+            render([c], os.path.join(a.out, f"{a.tempio}_LOD{lod}_nordovest.png"), (-58 * k, -38 * k, 9 * k + 1.6 * (1 - k)), (0, 0, 9 * k))
             if lod == 0:
-                render([c], os.path.join(a.out, "partenone_LOD0_dettaglio.png"), (-37.5, -19.5, 4.5), (-33, -14, 11.5))
+                render([c], os.path.join(a.out, f"{a.tempio}_LOD0_dettaglio.png"), (-37.5 * k, -19.5 * k, 4.5 * k), (-33 * k, -14 * k, 11.5 * k))

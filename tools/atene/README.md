@@ -22,3 +22,7 @@ Mancano ancora: sculture di frontoni e metope, cella interna e statua di Atena, 
 Propilei di Mnesicle da Bohn 1882: portici dorici esastili est e ovest (interassi 3,385/3,628/5,440), muro delle cinque porte,
 sala ovest con 6 colonne ioniche, dislivello di 1,765 m, tetti a due quote. Ali (Pinacoteca e ala sud) e rampa semplificate e stimate,
 da verificare sui DWG del CSA Propylaea Project. LOD0 ~256k, LOD1 ~21k, LOD2 ~4k triangoli.
+
+## Hephaisteion
+Stesso script: `python3 tempio_dorico.py --tempio hephaisteion --out OUT`. Misure da Penrose cap. XI e Stuart vol. 3;
+contrazione angolare, d_sup e cella stimati. LOD0 ~445k, LOD1 ~34k, LOD2 ~6k triangoli.
