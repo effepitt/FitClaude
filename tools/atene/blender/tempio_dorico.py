@@ -81,6 +81,12 @@ class Mesh:
         F.extend([tuple(i + o for i in f) for f in faces])
 
     def box(self, mat, x0, y0, z0, x1, y1, z1):
+        # piccolo margine diverso per ogni blocco: evita facce complanari (macchie nere in Cycles)
+        self._n = getattr(self, "_n", 0) + 1
+        e = 0.0008 * (self._n % 7 + 1)
+        x0, x1 = min(x0, x1) + e, max(x0, x1) - e
+        y0, y1 = min(y0, y1) + e, max(y0, y1) - e
+        z0, z1 = min(z0, z1), max(z0, z1) - e * 0.5
         v = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
              (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
         f = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]

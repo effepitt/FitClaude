@@ -26,3 +26,11 @@ da verificare sui DWG del CSA Propylaea Project. LOD0 ~256k, LOD1 ~21k, LOD2 ~4k
 ## Hephaisteion
 Stesso script: `python3 tempio_dorico.py --tempio hephaisteion --out OUT`. Misure da Penrose cap. XI e Stuart vol. 3;
 contrazione angolare, d_sup e cella stimati. LOD0 ~445k, LOD1 ~34k, LOD2 ~6k triangoli.
+
+## blender/ionici.py
+Eretteo (Paton & Stevens 1927, solo misure) con portico est, portico nord su suolo 3 m piu' basso, loggia delle Cariatidi,
+muro ovest con semicolonne; tempio di Atena Nike sul bastione (Bohn, misure in scala). `--monumento eretteo nike`.
+
+## blender/acropoli.py
+Prova d'insieme: carica i glb e li posiziona in EPSG:2100 (centri dall'ortofoto catastale, azimut da Penrose) sul terreno
+Copernicus GLO-30. La roccia dell'Acropoli a 30 m e' solo indicativa.
