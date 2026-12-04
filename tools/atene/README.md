@@ -33,4 +33,13 @@ muro ovest con semicolonne; tempio di Atena Nike sul bastione (Bohn, misure in s
 
 ## blender/acropoli.py
 Prova d'insieme: carica i glb e li posiziona in EPSG:2100 (centri dall'ortofoto catastale, azimut da Penrose) sul terreno
-Copernicus GLO-30. La roccia dell'Acropoli a 30 m e' solo indicativa.
+Copernicus GLO-30 ricampionato a 2 m e corretto da `roccia.py`. Il terreno sotto ogni monumento viene portato al fondo
+della sua base (raggio dal basso) con un raccordo di 4 m; muro di cinta lungo il contorno; esporta il GeoTIFF delle quote
+(EPSG:2100) e 5 viste. `python3 acropoli.py --glb DIR --dem glo30.tif --out DIR [--lod 1] [--passo 2] [--viste a,b]`.
+
+## blender/roccia.py e dati/
+Roccia dell'Acropoli: fuori dalle mura GLO-30 corretto verso le quote Kaupert 1878 (`dati/quote_kaupert.csv`, +-10 m) e
+il profilo di Bohn 1882 verso la porta Beule' (`dati/profilo_bohn.csv`); dentro, spianata interpolata da mura, profilo e
+vetta (156,2); parete ripida sotto il muro, con il piede abbassato dove il DEM liscio spalma la parete.
+`dati/mura_acropoli.csv`: contorno dall'ortofoto catastale, quota della cima stimata +-3 m (lati est/SE alzati a 152).
+Kaupert disegna l'Acropoli a tratteggio: niente isoipse. Le pareti sono una stima di forma, non un rilievo.
