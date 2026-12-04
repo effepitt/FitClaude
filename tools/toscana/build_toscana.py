@@ -4,7 +4,7 @@ Output (OUT): heightmap 16 bit per Landscape UE, maschere, mappa colore, posizio
 Coordinate UE: origine = angolo NW del landscape, X verso est, Y verso sud, cm.
 """
 import numpy as np, pickle, json, os, sys
-from scipy.ndimage import gaussian_filter, map_coordinates, distance_transform_edt, maximum_filter, zoom
+from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates, distance_transform_edt, maximum_filter, zoom
 from scipy.spatial import cKDTree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import idro
@@ -85,25 +85,48 @@ for ln in idro.trace(acc, rec, FOSSO_KM2, min_len=8):
     kd = np.interp(t_, seg, kd)
     if len(pts) > 7: pts[2:-2] = uniform_filter1d(pts, 7, axis=0, mode='nearest')[2:-2]
     river_lines.append((pts, kd))
-# scavo dell'alveo: larghezza e profondità crescono con l'area drenata
-carve = np.zeros((N, N)); bed = np.zeros((N, N)); water = np.zeros((N, N))
+# scavo dell'alveo, più naturale: larghezza che varia lungo il corso, sponda ripida sul lato esterno
+# delle curve e ghiareto basso sul lato interno, profilo a U con scarpata di 2-5 m
+carve = np.zeros((N, N)); bed = np.zeros((N, N)); water = np.zeros((N, N)); riva = np.zeros((N, N))
+river_geom = []     # per ogni linea: (pts, kd, larghezza acqua, curvatura con segno)
 for pts, kd in river_lines:
-    for (x, y), a in zip(pts, kd):
-        wdt = float(np.clip(1.5 + 2.2 * np.sqrt(a), 2.0, 22.0))     # m
+    n_ = len(pts)
+    if n_ < 3: continue
+    tg = np.gradient(pts, axis=0); tg /= (np.linalg.norm(tg, axis=1)[:, None] + 1e-9)
+    nrm_ = np.c_[-tg[:, 1], tg[:, 0]]
+    ang = np.unwrap(np.arctan2(tg[:, 1], tg[:, 0]))
+    curv_ = gaussian_filter1d(np.gradient(ang) / 8.0, 3)         # 1/m, segno = lato della curva
+    wvar = 1 + 0.35 * gaussian_filter1d(rng.standard_normal(n_), 4) * 2
+    wdt_all = np.clip((1.5 + 2.2 * np.sqrt(kd)) * np.clip(wvar, 0.6, 1.5), 1.5, 26.0)
+    river_geom.append((pts, kd, wdt_all, curv_, nrm_))
+    for i, ((x, y), a) in enumerate(zip(pts, kd)):
+        wdt = float(wdt_all[i])
         dep = float(np.clip(0.6 + 0.5 * np.log1p(a), 0.6, 3.0))
-        r_ = int((wdt / 2 + 6) / Q) + 1
+        bank = float(np.clip(2.0 + 0.6 * np.log1p(a), 2.0, 5.0))       # larghezza scarpata
+        sgn = np.sign(curv_[i]) if abs(curv_[i]) > 0.004 else 0.0
+        r_ = int((wdt / 2 + bank + 8) / Q) + 1
         c0, r0 = int(x / Q), int(y / Q)
         if not (-r_ < r0 < N + r_ and -r_ < c0 < N + r_): continue
         rs, cs = slice(max(r0 - r_, 0), min(r0 + r_ + 1, N)), slice(max(c0 - r_, 0), min(c0 + r_ + 1, N))
         yy, xx = np.mgrid[rs, cs]
-        dd = np.hypot(xx * Q - x, yy * Q - y)
-        prof = dep * np.clip(1 - np.maximum(dd - wdt / 2, 0) / 6.0, 0, 1) * np.where(dd < wdt / 2, 1.0, 0.7)
+        dx_, dy_ = xx * Q - x, yy * Q - y
+        side = dx_ * nrm_[i, 0] + dy_ * nrm_[i, 1]          # >0 a sinistra
+        dd = np.hypot(dx_, dy_)
+        outer = (np.sign(side) == sgn) & (sgn != 0)
+        bk = np.where(outer, bank * 0.5, bank * 1.6)          # esterno ripido, interno dolce
+        u = np.clip((dd - wdt / 2) / bk, 0, 1)
+        prof = dep * (1 - u * u * (3 - 2 * u))
+        # ghiareto: sul lato interno il fondo resta a mezza profondità per un tratto
+        inner_bar = (~outer) & (sgn != 0) & (dd > wdt * 0.25) & (dd < wdt / 2 + bank)
+        prof = np.where(inner_bar, np.minimum(prof, dep * 0.45), prof)
         carve[rs, cs] = np.maximum(carve[rs, cs], prof)
-        bed[rs, cs] = np.maximum(bed[rs, cs], (dd < wdt / 2 + 1.5).astype(float))
-        if a > TORRENTE_KM2:
-            water[rs, cs] = np.maximum(water[rs, cs], (dd < wdt * 0.3).astype(float))
+        bed[rs, cs] = np.maximum(bed[rs, cs], (dd < wdt / 2 + 0.8).astype(float) * np.where(inner_bar, 1.0, 0.8))
+        riva[rs, cs] = np.maximum(riva[rs, cs], ((dd >= wdt / 2) & (dd < wdt / 2 + bk)).astype(float))
+        if a > TORRENTE_KM2 * 0.25:
+            wv = (dd < wdt * (0.32 if a > TORRENTE_KM2 else 0.18)) & ~inner_bar
+            water[rs, cs] = np.maximum(water[rs, cs], wv.astype(float))
 protect = near & (dist < ROAD_HALF + 8)          # sotto la strada: ponte, non si scava
-carve[protect] = 0; water[protect] = 0
+carve[protect] = 0; water[protect] = 0; riva[protect] = 0
 H = H - gaussian_filter(carve, 0.7)
 bridges = []
 for pts, kd in river_lines:
@@ -157,14 +180,16 @@ col[edge] = col[edge] * 0.8 + np.array([90, 95, 55]) * 0.2
 WOODCOL = np.array([62, 72, 40], float); ROADCOL = np.array([206, 192, 160], float)
 col = col * (1 - wood[..., None]) + WOODCOL * wood[..., None]
 BEDCOL = np.array([150, 146, 128], float); WATERCOL = np.array([92, 108, 104], float)
-bed_s = gaussian_filter(bed, 0.8); water_s = gaussian_filter(water, 0.8)
+bed_s = gaussian_filter(bed, 0.8); water_s = gaussian_filter(water, 0.8); riva_s = gaussian_filter(riva, 1.0)
+RIVACOL = np.array([104, 96, 70], float)
+col = col * (1 - 0.55 * riva_s[..., None]) + RIVACOL * 0.55 * riva_s[..., None]
 col = col * (1 - 0.6 * bed_s[..., None]) + BEDCOL * 0.6 * bed_s[..., None]
 col = col * (1 - water_s[..., None]) + WATERCOL * water_s[..., None]
 col = col * (1 - road[..., None]) + ROADCOL * road[..., None]
 # ombreggiatura morbida non serve: luce dinamica. Salva a 4096 (UE vuole potenze di 2)
 img = Image.fromarray(np.clip(col, 0, 255).astype(np.uint8)).resize((4096, 4096), Image.LANCZOS)
 img.save(f'{OUT}/colormap_4096.png')
-for name, m in (('mask_water', water_s), ('mask_road', road), ('mask_wood', wood), ('mask_field', np.clip(1 - road - wood, 0, 1))):
+for name, m in (('mask_riva', riva_s), ('mask_water', water_s), ('mask_road', road), ('mask_wood', wood), ('mask_field', np.clip(1 - road - wood, 0, 1))):
     Image.fromarray((m * 255).astype(np.uint8)).resize((4096, 4096), Image.BILINEAR).save(f'{OUT}/{name}_4096.png')
 
 def ue(xm, ym, zm):   # metri landscape (col,row in m) -> cm UE con quota assoluta mappata
@@ -305,39 +330,62 @@ for pi_ in np.where(crop == 2)[0][:400]:
         xm, ym = (sx + rng.normal(0, 12)) * Q, (sy + rng.normal(0, 12)) * Q
         r_, c_ = int(np.clip(ym / Q, 0, N - 1)), int(np.clip(xm / Q, 0, N - 1))
         if pid[r_, c_] == pi_ and dist[r_, c_] > 15: put('rotoballa', xm, ym, s=1.0, zoff=0.6)
-# vegetazione ripariale (pioppi, salici) lungo fossi e fiume, ponti dove la strada li attraversa
-for pts, kd in river_lines:
-    for k_ in range(0, len(pts) - 1, 2):
-        a = kd[k_]
-        if a < 1.0: continue
-        x, y = pts[k_]; tx, ty = pts[k_ + 1] - pts[k_]; nrm = np.hypot(tx, ty) or 1
-        nx_, ny_ = -ty / nrm, tx / nrm
-        wdt = float(np.clip(1.5 + 2.2 * np.sqrt(a), 2.0, 22.0))
+# vegetazione e oggetti di riva: pioppi e salici sull'argine, canneti e carici al bordo dell'acqua,
+# sassi nell'alveo e sui ghiareti, rovi e arbusti sulla scarpata
+for pts, kd, wdt_all, curv_, nrm_ in river_geom:
+    for k_ in range(len(pts)):
+        a = kd[k_]; x, y = pts[k_]; wdt = wdt_all[k_]
+        nx_, ny_ = nrm_[k_]
+        def ok(xx, yy, mind=10):
+            r_, c_ = int(yy / Q), int(xx / Q)
+            return 0 <= r_ < N and 0 <= c_ < N and not (near[r_, c_] and dist[r_, c_] < mind)
         for side in (-1, 1):
-            if rng.random() < (0.85 if a > TORRENTE_KM2 else 0.5):
-                off = wdt / 2 + rng.uniform(2, 7)
-                xx, yy = x + nx_ * off * side, y + ny_ * off * side
-                r_, c_ = int(yy / Q), int(xx / Q)
-                if 0 <= r_ < N and 0 <= c_ < N and not (near[r_, c_] and dist[r_, c_] < 10):
-                    put('pioppo' if rng.random() < 0.55 else 'salice', xx, yy, s=rng.uniform(0.8, 1.25))
+            if k_ % 2 == 0 and a >= 1.0 and rng.random() < (0.85 if a > TORRENTE_KM2 else 0.5):
+                off = wdt / 2 + rng.uniform(3, 9); xx, yy = x + nx_ * off * side, y + ny_ * off * side
+                if ok(xx, yy): put('pioppo' if rng.random() < 0.55 else 'salice', xx, yy, s=rng.uniform(0.8, 1.25))
+            # canneti / carici al bordo dell'acqua, a ciuffi
+            if rng.random() < (0.7 if a > 2 else 0.35):
+                off = wdt * rng.uniform(0.28, 0.6); xx, yy = x + nx_ * off * side + rng.normal(0, 1), y + ny_ * off * side + rng.normal(0, 1)
+                if ok(xx, yy, 7): put('canna' if (a > 3 and rng.random() < 0.6) else 'carice', xx, yy, s=rng.uniform(0.7, 1.3), zoff=-0.2)
+            # rovi e arbusti sulla scarpata
+            if k_ % 2 == 1 and rng.random() < 0.35:
+                off = wdt / 2 + rng.uniform(0.5, 3.5); xx, yy = x + nx_ * off * side, y + ny_ * off * side
+                if ok(xx, yy): put('arbusto_riva', xx, yy, s=rng.uniform(0.6, 1.2))
+        # sassi: nell'alveo e sul ghiareto (lato interno della curva)
+        nst = 1 + int(a > 2) + int(a > TORRENTE_KM2) * 2
+        for _ in range(nst):
+            if rng.random() < 0.6:
+                sgn = np.sign(curv_[k_]) or rng.choice([-1, 1])
+                off = rng.uniform(-0.45, 0.6) * wdt * (-sgn)
+                xx, yy = x + nx_ * off + rng.normal(0, 1.5), y + ny_ * off + rng.normal(0, 1.5)
+                if ok(xx, yy, 7): put('sasso', xx, yy, s=float(np.clip(rng.lognormal(-0.6, 0.6), 0.15, 2.0)), zoff=-0.15)
+        # ghiareto come decal/piano di ghiaia sul lato interno delle curve marcate
+        if k_ % 4 == 0 and abs(curv_[k_]) > 0.01 and a > 2:
+            sgn = np.sign(curv_[k_]); off = -sgn * wdt * 0.35
+            xx, yy = x + nx_ * off, y + ny_ * off
+            if ok(xx, yy, 8):
+                yaw = float(np.degrees(np.arctan2(-nx_, ny_)))
+                put('ghiareto', xx, yy, yaw=yaw, s=float(np.clip(wdt / 8, 0.6, 3.0)), zoff=-0.1)
 for x, y, a in bridges:
     k = rtree.query([x, y])[1]
     yaw = float(np.degrees(np.arctan2(T[k, 1], T[k, 0])))
     put('ponte', x, y, yaw=yaw, s=float(np.clip(1.5 + 2.2 * np.sqrt(a), 6, 30)) / 6.0)
-# tracciati dei corsi d'acqua per nastri d'acqua in UE (solo torrenti/fiume)
+# tracciati dei corsi d'acqua per nastri d'acqua in UE (larghezza variabile, punto per punto)
 with open(f'{OUT}/fiumi.csv', 'w') as fo:
     fo.write('Line,Idx,X,Y,Z,Width_m,Km2\n')
     li = 0
-    for pts, kd in river_lines:
-        if kd.max() < TORRENTE_KM2: continue
+    for pts, kd, wdt_all, curv_, nrm_ in river_geom:
+        if kd.max() < TORRENTE_KM2 * 0.25: continue
+        wrote = False
         for i, ((x, y), a) in enumerate(zip(pts, kd)):
-            if not (0 < x < SIZE and 0 < y < SIZE) or a < TORRENTE_KM2: continue
-            X, Y, Z = ue(x, y, hat(x, y) + 0.15)
-            fo.write(f'{li},{i},{X:.0f},{Y:.0f},{Z:.0f},{np.clip(1.5 + 2.2 * np.sqrt(a), 2, 22) * 0.6:.1f},{a:.1f}\n')
-        li += 1
+            if not (0 < x < SIZE and 0 < y < SIZE) or a < TORRENTE_KM2 * 0.25: continue
+            X, Y, Z = ue(x, y, hat(x, y) + 0.12)
+            wf = 0.64 if a > TORRENTE_KM2 else 0.36
+            fo.write(f'{li},{i},{X:.0f},{Y:.0f},{Z:.0f},{wdt_all[i] * wf:.1f},{a:.1f}\n'); wrote = True
+        li += int(wrote)
 # dentro i borghi niente bosco, querce, rotoballe, ulivi; suolo color pietra/coppi nella colormap
 _tw = [(*ll2m(lo, la), R0) for lo, la, R0, *_ in TOWNS.values()]
-for kind in ('bosco', 'quercia', 'rotoballa', 'olivo', 'pioppo', 'salice'):
+for kind in ('bosco', 'quercia', 'rotoballa', 'olivo', 'pioppo', 'salice', 'canna', 'carice', 'sasso', 'arbusto_riva', 'ghiareto'):
     if kind in rows:
         rows[kind] = [r for r in rows[kind] if all(np.hypot(r[0] / 100 - a, r[1] / 100 - b_) > R0 + 25 for a, b_, R0 in _tw)]
 _img = np.asarray(Image.open(f'{OUT}/colormap_4096.png')).astype(float)

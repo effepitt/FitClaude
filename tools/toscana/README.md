@@ -23,3 +23,9 @@ DEM: Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Spac
 - `pos_casale.csv` (103) + `pos_annesso.csv`; cipressini di San Quirico in `pos_cipresso.csv`.
 - `orizzonte.obj` + `orizzonte_color.png`: rilievo fino a ~35 km (Amiata, Val di Chiana) con curvatura terrestre, buco sul landscape. Vertici già in cm UE (X est, Y sud, Z su): importare senza conversione di assi/scala.
 - `borghi_lontani.csv`: sagome di Montalcino, Radicofani (torre), Torrenieri, Castelmuzio sull'orizzonte.
+
+## Rive dei fiumi (v3)
+- Alveo con larghezza variabile, sponda ripida all'esterno delle curve e ghiareto basso all'interno; `mask_riva_4096.png` = scarpata.
+- `fiumi.csv`: larghezza dell'acqua punto per punto (anche torrenti minori).
+- Nuovi `pos_*.csv`: `canna` (canneto), `carice` (ciuffi al bordo acqua), `sasso` (Scale = diametro m circa), `arbusto_riva` (rovi/arbusti sulla scarpata), `ghiareto` (piano/decal di ghiaia, Scale = lato/8 m, Yaw lungo la corrente).
+- Cull consigliate: sasso 150 m, carice/canna 300 m, arbusto_riva 500 m, ghiareto 400 m.
