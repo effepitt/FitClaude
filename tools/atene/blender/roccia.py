@@ -25,6 +25,7 @@ MIN_EST = (19, 26, 152.0)  # vertici 19..26: quota minima della cima
 PARAPETTO = 1.0            # spianata = cima del muro - parapetto
 H_MURO = 6.0               # altezza del muro sopra il piede esterno
 RIPIDA = 2.2               # pendenza della parete di roccia (dz/dx, ~66 gradi)
+Q_CORTE = 141.4            # gradino inferiore dell'esastilo ovest (Bohn 141,64) - pendenza della rampa
 FASCIA = 4.0               # spessore del muro di cinta (m); il mesh del muro lo copre
 CALO, CALO_L = 12.0, 25.0  # il DEM liscio e' troppo alto al piede della parete: abbassamento 12 m che svanisce in ~25 m
 
@@ -129,6 +130,8 @@ def modella(X, Y, Zb):
     Z = np.where(dentro, Zin_full(dentro, Zin), np.maximum(piede, parete))
     # la spianata non supera il parapetto: al muro sta a cima - PARAPETTO e sale al massimo del 15 % verso l'interno
     Z = np.where(dentro, np.minimum(Z, Zw - PARAPETTO + 0.15 * D), Z)
+    # corte d'ingresso fra le ali dei Propilei: alla quota della cima della rampa (141,4), poi risale piano
+    Z = np.where(dentro, np.minimum(Z, Q_CORTE + 0.3 * np.maximum(Di - 15.0, 0)), Z)
     # sotto lo spessore del muro (FASCIA m all'interno) il terreno resta al piede: niente denti fuori dal muro
     fascia = dentro & (D < FASCIA)
     Z[fascia] = (Zw - H_MURO)[fascia]

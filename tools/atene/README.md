@@ -42,4 +42,11 @@ Roccia dell'Acropoli: fuori dalle mura GLO-30 corretto verso le quote Kaupert 18
 il profilo di Bohn 1882 verso la porta Beule' (`dati/profilo_bohn.csv`); dentro, spianata interpolata da mura, profilo e
 vetta (156,2); parete ripida sotto il muro, con il piede abbassato dove il DEM liscio spalma la parete.
 `dati/mura_acropoli.csv`: contorno dall'ortofoto catastale, quota della cima stimata +-3 m (lati est/SE alzati a 152).
-Kaupert disegna l'Acropoli a tratteggio: niente isoipse. Le pareti sono una stima di forma, non un rilievo.
+Kaupert disegna l'Acropoli a tratteggio: niente isoipse. La corte d'ingresso fra le ali dei Propilei e' tenuta a
+141,4 (cima della rampa). Le pareti sono una stima di forma, non un rilievo.
+
+## Accesso ai Propilei (propilei.py)
+Ala sud-ovest da Bohn (pp. 25-29): anta, 3 colonne doriche (interasse 2,503, d 1,105, h 5,838), pilastro NO isolato,
+sala chiusa a sud e aperta a ovest, pavimento alla quota della sala ovest. Accesso di Mnesicle: Bohn (p. 38) esclude la
+scalinata (romana) e descrive una strada a tornanti dal Pyrgos (~134,6) al gradino dell'esastilo (141,64) fra muri
+obliqui a ~5 m; il tracciato e' uno schema (parametro `rampa`). Scaletta per Nike (1,315 m, 7 gradini) verso nord.

@@ -1,8 +1,9 @@
 # Contorno delle mura (ortofoto catastale 25 cm / Kaupert), orario dal bastione di Nike. z cima stimata +-3 m (GLO-30 + 1 m), bastione da Bohn.
 # Il tratto nike_NW -> propilei_O -> pinacoteca_NO e' l'ingresso, non un muro. Lati est/SE (~139.7) quasi certamente troppo bassi.
+# nike_NW spostato da (475674, 4202418) a (475672, 4202408): il muro nord del Pyrgos sta ~8-10 m a sud dell'asse dei Propilei (Bohn).
 ordine,id,x,y,z_cima_stimata
 0,nike_SW,475672.0,4202392.0,141.9
-1,nike_NW,475674.0,4202418.0,141.9
+1,nike_NW,475672.0,4202408.0,141.9
 2,propilei_O,475700.0,4202421.0,142.6
 3,pinacoteca_NO,475689.0,4202448.0,147.6
 4,nord_1,475715.0,4202462.0,147.8

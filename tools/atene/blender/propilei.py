@@ -9,6 +9,7 @@ Uso: python3 propilei.py --out CARTELLA [--lod 0 1 2] [--render]
 import argparse, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
+import numpy as np
 import tempio_dorico as td
 
 PROPILEI = dict(
@@ -34,7 +35,18 @@ PROPILEI = dict(
     finestre_pin=((2.19, 3.01), (8.54, 9.35)), finestre_z=(2.47, 4.93),
     portico_pin=5.90, h_anta_pin=5.40,
     gronda_pin=(12.12, 16.70), pendenza_pin=math.radians(11.5),   # PRnwROOF: padiglione a N, S, O; niente falda a est                 # anta ovest: 5,90 oltre la faccia interna del muro sud, z max 105,40
-    ala_sud=(5.2, 8.0), d_ali=1.03, h_ali=5.40,
+    d_ali=1.03, h_ali=5.40,
+    # ala sud-ovest (Bohn pp. 25-29, Taf. III/X): anta est, 3 colonne doriche, pilastro NO isolato in linea col muro
+    # ovest della Pinacoteca; sala chiusa a sud, aperta a ovest; pavimento ~ sala ovest (142,59)
+    interasse_sud=2.503, d_sud=1.105, h_sud=5.838, prof_sud=6.243, muro_sud=(8.968, 0.843), muro_est_sud=0.89,
+    pilastro_sud=(1.757, 0.90),
+    # accesso di Mnesicle (Bohn p. 38): strada a tornanti dal Pyrgos di Nike (~134,6) al gradino inferiore
+    # dell'esastilo ovest (141,64), tra muri obliqui a ~5 m. Il tracciato di dettaglio non e' noto: questo e' uno schema.
+    # punti (dx dal piede dei gradini ovest, y, z locale); z locale = quota - 144,4
+    rampa=((-15.0, -8.6, -9.8), (-37.0, -8.6, -7.7), (-41.0, -4.6, -7.3), (-37.0, -0.6, -6.9),
+           (-9.0, -0.6, -3.9), (-3.0, 0.0, -3.1), (0.0, 0.0, -2.98)),
+    rampa_larghezza=5.0,
+    scaletta_nike=(1.315, 7, 0.32, -2.44),        # larghezza, gradini, pedata, quota del piano del Pyrgos (141,96)
 )
 
 
@@ -165,7 +177,9 @@ def costruisci(P, lod):
         for (y0, y1) in ((-Wc / 2 - i * 0.6, -2.6), (2.6, Wc / 2 + i * 0.6)):
             M.box("marmo", x0, y0, z - a, x0 + P["pedata"] + 0.01, y1, z)
         z -= a
-    M.box("marmo", x_ovest - 1.4 - 4 * P["pedata"] - 12, -2.6, z, x_ovest - 1.4, 2.6, -dz - 0.02)   # rampa (semplificata piana)
+    M.box("marmo", x_ovest - 1.4 - 4 * P["pedata"], -2.6, z, x_ovest - 1.4, 2.6, -dz - 0.02)       # passaggio centrale in pendio
+    x_s = x_ovest - 1.4 - 4 * P["pedata"]
+    rampa(M, [(x_s + dx, y, zz) for dx, y, zz in P["rampa"]], P["rampa_larghezza"])
     # portici
     zr_e, Yg_e, hp_e, (xa_e, xb_e) = portico_dorico(M, P, x_est, 0.0, P["h_est"], lod, +1)
     zr_o, Yg_o, hp_o, (xa_o, xb_o) = portico_dorico(M, P, x_ovest, -dz, P["h_ovest"], lod, -1)
@@ -207,29 +221,77 @@ def costruisci(P, lod):
     # ali ovest: Pinacoteca (nord) e ala sud, con portico dorico in antis rivolto verso il passaggio
     Pa = dict(td.PARTENONE); Pa.update(h_echino=0.26, h_abaco=0.19, abaco=1.1, scanalature=20)
     pinacoteca(M, P, Pa, x_ovest - 1.4 - P["pinacoteca"][0] - 2 * P["muro_pin"], Wc / 2 + 0.5, -dz - 1.2, lod)
-    for s, (lw, ld) in ((-1, P["ala_sud"]),):
-        y0 = s * (Wc / 2 + 0.5)
-        y1 = y0 + s * ld
-        xw0, xw1 = x_ovest - 1.4 - lw * 0.15, x_ovest - 1.4 + lw * 0.85
-        zb = -dz - 1.2
-        M.box("marmo", min(xw0, xw1) - 0.6, min(y0, y1) - 0.6, zb - 0.6, max(xw0, xw1) + 0.6, max(y0, y1) + 0.6, zb)
-        yp = y0 + s * 3.0                                 # linea del portico
-        for k in range(3):
-            xk = xw0 + 1.6 + k * (lw - 3.2) / 2 if s > 0 else xw0 + 1.6 + k * 1.2
-            if s < 0 and k == 2:
-                continue
-            td.colonna(M, Pa, xk, yp, zb, lod, (0, 0), P["d_ali"], P["d_ali"] * 0.78, P["h_ali"], scala=0.55)
-        ht = zb + P["h_ali"] + 1.6
-        # cella dell'ala
-        ya, yb = sorted((yp + s * 1.2, y1))
-        M.box("marmo_scuro", xw0, ya, zb, xw1, yb, ht)
-        # trabeazione e tetto a falda unica (semplificati)
-        yc0, yc1 = sorted((yp - s * 0.7, y1))
-        M.box("marmo", xw0 - 0.3, yc0, zb + P["h_ali"], xw1 + 0.3, yc1, ht)
-        M.box("blu", xw0 - 0.3, min(yp - s * 0.7, yp - s * 0.75), zb + P["h_ali"] + 0.7, xw1 + 0.3, max(yp - s * 0.7, yp - s * 0.75), zb + P["h_ali"] + 1.3)
-        v = [(xw0 - 0.5, yp - s * 0.9, ht), (xw1 + 0.5, yp - s * 0.9, ht), (xw1 + 0.5, y1, ht + 1.0), (xw0 - 0.5, y1, ht + 1.0)]
-        M.faces("tegole", v, [(0, 1, 2, 3) if s < 0 else (3, 2, 1, 0)])
+    ala_sud(M, P, Pa, x_ovest - 1.4 - P["pinacoteca"][0] - 2 * P["muro_pin"], -(Wc / 2 + 0.5), -dz, lod)
     return M
+
+
+def rampa(M, punti, larg, spessore=0.5, h_parapetto=0.9):
+    """Strada in salita lungo una polilinea (x, y, z): piano, fianchi e parapetti; il terreno viene portato sotto."""
+    P = np.array(punti, float); n = len(P)
+    N = np.zeros((n, 2))
+    for k in range(n):
+        a = P[max(k - 1, 0), :2]; b = P[min(k + 1, n - 1), :2]
+        d = (b - a) / np.linalg.norm(b - a); N[k] = (-d[1], d[0])
+    h = larg / 2
+    def striscia(mat, o0, o1, dz0, dz1):
+        V = []; F = []
+        for k in range(n):
+            x, y, z = P[k]
+            for o, dzz in ((o0, dz0), (o1, dz0), (o1, dz1), (o0, dz1)):
+                V.append((x + N[k, 0] * o, y + N[k, 1] * o, z + dzz))
+        for k in range(n - 1):
+            a, b = 4 * k, 4 * (k + 1)
+            F += [(a + 3, a + 2, b + 2, b + 3), (a, b, b + 1, a + 1), (a, a + 3, b + 3, b), (a + 1, b + 1, b + 2, a + 2)]
+        F += [(0, 1, 2, 3), (4 * n - 1, 4 * n - 2, 4 * n - 3, 4 * n - 4)]
+        M.faces(mat, V, F)
+    striscia("marmo_scuro", -h, h, -spessore, 0.0)                 # piano stradale
+    for s in (-1, 1):                                               # muri di sponda
+        striscia("marmo", s * h, s * (h + 0.6), -spessore - 1.0, h_parapetto)
+
+
+def ala_sud(M, P, Pa, xw0, y_front, zb, lod):
+    """Ala sud-ovest: portico verso nord (anta, 3 colonne, pilastro isolato), sala chiusa a sud e aperta a ovest."""
+    ia, d, H = P["interasse_sud"], P["d_sud"], P["h_sud"]
+    pd, pw = P["pilastro_sud"]
+    xp = xw0 + pw / 2                                   # pilastro NO, in linea col muro ovest della Pinacoteca
+    xc = [xp + ia * (k + 1) for k in range(3)]          # colonne (3a, 2a, 1a da ovest)
+    xa = xp + 4 * ia                                    # anta est
+    te = P["muro_est_sud"]; Ls, ts = P["muro_sud"]
+    xe = xa + te / 2
+    yc = y_front - 0.75
+    ys = y_front - P["prof_sud"]                        # faccia interna del muro sud
+    M.box("marmo", xw0 - 0.4, ys - ts - 0.4, zb - 0.6, xe + 0.4, y_front + 0.4, zb)                 # krepidoma
+    M.box("marmo_scuro", xe - te - 9.01, ys, zb, xe - te, yc - 0.6, zb + 0.02)
+    M.box("marmo", xe - Ls, ys - ts, zb, xe, ys, zb + H + 1.6)                                      # muro sud
+    M.box("marmo", xe - te, ys, zb, xe, y_front, zb + H + 1.6)                                      # muro est con anta
+    M.box("marmo", xe - Ls, ys, zb, xe - Ls + 0.502, ys + 1.6, zb + H)                              # testata ovest
+    M.box("marmo", xp - pw / 2, yc - pd / 2, zb, xp + pw / 2, yc + pd / 2, zb + H)                 # pilastro
+    for x in xc:
+        td.colonna(M, Pa, x, yc, zb, lod, (0, 0), d, d * 0.78, H, scala=0.6)
+    # trabeazione: fronte nord (con triglifi) e lato ovest (senza triglifi, dalla testata alla 3a colonna)
+    za = zb + H; yb = y_front - 0.2
+    M.box("marmo", xw0, yb - 1.1, za, xe, yb, za + 0.72)
+    M.box("rosso", xw0 - 0.02, yb - 0.02, za + 0.64, xe + 0.02, yb + 0.02, za + 0.72)
+    M.box("marmo", xw0, yb - 1.1, za + 0.72, xe, yb, za + 1.6)
+    n = 10
+    for k in range(n + 1):
+        xt = xw0 + 0.25 + k * (xe - xw0 - 0.5) / n
+        M.box("blu", xt - 0.25, yb, za + 0.72, xt + 0.25, yb + 0.06, za + 1.58)
+    M.box("marmo", xe - Ls, ys, za, xe - Ls + 0.9, yb - 1.1, za + 1.6)
+    # cornice e tetto a capanna con colmo nord-sud sopra la 2a colonna, frontone a nord
+    zc = za + 1.6; ag = 0.3
+    x0, x1, y0, y1 = xw0 - ag, xe + ag, ys - ts - ag, yb + ag
+    M.box("marmo", x0, y0, zc, x1, y1, zc + 0.38)
+    zr = zc + 0.38; xm = xc[1]; hr = max(xm - x0, x1 - xm) * math.tan(math.radians(13))
+    v = [(x0, y0, zr), (x0, y1, zr), (xm, y1, zr + hr), (xm, y0, zr + hr), (x1, y1, zr), (x1, y0, zr)]
+    M.faces("tegole", v, [(0, 3, 2, 1), (5, 4, 2, 3)])
+    M.faces("timpano", [(x0 + 0.3, y1 - 0.25, zr), (x1 - 0.3, y1 - 0.25, zr), (xm, y1 - 0.25, zr + hr - 0.1)], [(0, 1, 2)])
+    M.faces("marmo", [(x0, y0, zr), (x1, y0, zr), (xm, y0, zr + hr)], [(2, 1, 0)])
+    # scaletta per Nike: dal piano del Pyrgos scende diritta verso nord, a ovest del pilastro
+    w, ng, ped, ztop = P["scaletta_nike"]
+    xs0, xs1 = xp - pw / 2 - 0.3 - w, xp - pw / 2 - 0.3
+    for k in range(ng):
+        M.box("marmo", xs0, y_front + 0.4 + k * ped, ztop - 1.5, xs1, y_front + 0.4 + (k + 1) * ped, ztop - 0.2 * (k + 1))
 
 
 def muro_con_aperture(M, mat, x0, x1, y0, y1, z0, z1, aperture):
@@ -316,4 +378,4 @@ if __name__ == "__main__":
     if a.render and 0 in colls:
         td.render([colls[0]], os.path.join(a.out, "propilei_LOD0_ovest.png"), (-62, -26, 6), (-12, 0, 2), suolo_z=-12)
         td.render([colls[0]], os.path.join(a.out, "propilei_LOD0_est.png"), (22, 14, 5), (-6, 0, 5), suolo_z=-12)
-        td.render([colls[0]], os.path.join(a.out, "propilei_LOD0_pinacoteca.png"), (-46, -22, 4), (-28, 10, 2), suolo_z=-12)
+        td.render([colls[0]], os.path.join(a.out, "propilei_LOD0_pinacoteca.png"), (-60, -30, 6), (-30, -4, 0), suolo_z=-12)

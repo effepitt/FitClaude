@@ -14,7 +14,7 @@ import numpy as np
 import rasterio
 from pyproj import Transformer
 from mathutils.bvhtree import BVHTree
-from scipy.ndimage import distance_transform_edt
+from scipy.ndimage import distance_transform_edt, gaussian_filter
 import roccia as rc
 
 ORIGINE = (475838.0, 4202403.0)      # Partenone = origine locale (EPSG:2100)
@@ -24,7 +24,7 @@ MONUMENTI = [
     ("partenone", 475838.0, 4202403.0, 77.1, 156.5 - 1.585),
     ("eretteo", 475827.5, 4202466.0, 85.2, 149.6),          # stima
     ("propilei", 475713.0, 4202424.0, 77.5, 144.4),         # sala ovest 142,6 + 1,765
-    ("nike", 475685.0, 4202405.0, 94.0, 141.75),            # 0,85 sotto l'ala sud dei Propilei (stima)
+    ("nike", 475675.5, 4202399.3, 94.0, 141.96),            # sul Pyrgos a ovest dell'ala sud (Bohn: piano 141,96); posizione stimata +-5 m
     ("hephaisteion", 475383.3, 4202859.5, 103.0, None),     # quota dal DEM
 ]
 
@@ -84,8 +84,13 @@ class Terreno:
         if not M.any():
             return
         D = np.where(M, T - self.Z, 0.0)
-        dist, (jj, ii) = distance_transform_edt(~M, sampling=self.passo, return_indices=True)
-        self.Z += D[jj, ii] * np.clip(1 - dist / raccordo, 0, 1)
+        # raccordo morbido: media gaussiana delle correzioni sul bordo (niente spigoli da cella piu' vicina)
+        sig = raccordo / (2 * self.passo)
+        num = gaussian_filter(D, sig); den = gaussian_filter(M.astype(float), sig)
+        dist = distance_transform_edt(~M, sampling=self.passo)
+        f = np.clip(1 - dist / raccordo, 0, 1) ** 2 * (3 - 2 * np.clip(1 - dist / raccordo, 0, 1)) / 1.0
+        Dm = np.where(den > 1e-4, num / np.maximum(den, 1e-4), 0.0)
+        self.Z = np.where(M, T, self.Z + Dm * f)
 
     def mesh(self, nome="Terreno"):
         xs, ys, Z = self.xs, self.ys, self.Z
@@ -181,7 +186,7 @@ if __name__ == "__main__":
         e.rotation_euler = (0, 0, math.radians(90 - (az + CONV)))
         bpy.context.view_layer.update()
         print(f"{nome}: locale ({lx:.1f}, {ly:.1f}) z0 {z0:.1f}  terreno prima {ter.quota(lx, ly):.1f}")
-        ter.appoggia(e, z0)
+        ter.appoggia(e, z0, raccordo=12.0 if nome == "propilei" else 4.0)   # Propilei: terrazza della rampa
     ter.mesh()
     if ter.mura is not None:
         mura_mesh(ter)
@@ -196,6 +201,7 @@ if __name__ == "__main__":
     sc.view_settings.view_transform = "AgX"
     cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam")); sc.collection.objects.link(cam); sc.camera = cam
     viste = [("acropoli_da_sudovest", (-330, -260, 260), (-40, 20, 140), 40),
+             ("propilei_da_ovest", (-215, -30, 152), (-135, 10, 140), 38),
              ("acropoli_dalla_pnice", (-420, -60, 135), (-60, 30, 150), 55),
              ("acropoli_dall_areopago", (-250, 125, 124), (-40, 10, 143), 45),
              ("acropoli_da_nordest", (330, 330, 190), (0, 20, 135), 45),
