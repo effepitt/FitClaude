@@ -1,7 +1,8 @@
 """BP_Camminata: sottofondo 2D (vento, allodole, cornacchie) che parte da punti casuali dei loop,
 passi sulla ghiaia sincronizzati con l'animazione dei compagni (contatti del piede in A_Camminata: 0,1 s + k*0,375 s
 su 1,5 s, ricavati dalle ossa foot_l/foot_r), spazializzati su ciascun compagno; i passi di chi cammina (2D) seguono
-la stessa cadenza. Volume generale (VolumeGenerale) via SoundMix."""
+la stessa cadenza. Quinn è sfasata di un passo esatto (0,375 s): piede opposto, ma i colpi cadono
+insieme a quelli di Manny e ai propri, così si sente una sola cadenza. Volume generale (VolumeGenerale) via SoundMix."""
 import sys; sys.path.insert(0, '/Users/main/fitclaude-toscana/tools/toscana/ue_assets/ue')
 import importlib, bp_common; importlib.reload(bp_common); from bp_common import *
 from editor_toolset.toolsets.blueprint import ContainerType
@@ -46,7 +47,7 @@ dsl = f'''
 (event EventBeginPlay
   (Audio|SetSoundMixClassOverride :InSoundMixModifier {MIX} :InSoundClass {CLS} :Volume (Variables|Default|GetVolumeGenerale) :Pitch 1.0 :FadeInTime 0.0 :bApplyToChildren true)
   (Audio|PushSoundMixModifier :InSoundMixModifier {MIX}){fade}
-  (Components|Animation|SetPosition :self (Variables|Default|GetQuinn) :InPos 0.55 :bFireNotifies false)
+  (Components|Animation|SetPosition :self (Variables|Default|GetQuinn) :InPos 0.375 :bFireNotifies false)
   (bind a (Actor|GetActorOfClass :ActorClass {BPC}))
   (bind c (Actor|GetComponentbyClass :self a :ComponentClass "/Script/Engine.SplineComponent"))
   (bind sp (Utilities|Casting|CastToSplineComponent :Object c)
@@ -98,7 +99,7 @@ dsl = f'''
     (Audio|PlaySoundatLocation :Sound (Utilities|Array|Get(acopy) (Variables|Default|GetPassi) (Math|Random|RandomIntegerinRange :Min 0 :Max 3)) :Location (Transformation|GetWorldLocation :self (Variables|Default|GetQuinn))
       :VolumeMultiplier (* (Variables|Default|GetVolumePassi) (Math|Random|RandomFloatinRange :Min 0.8 :Max 1.0))
       :PitchMultiplier (Math|Random|RandomFloatinRange :Min 0.92 :Max 1.1) :AttenuationSettings "/Game/Toscana/Audio/ATT_passi.ATT_passi"))
-  (bind iIo (Math|Float|Floor (/ (Math|Float|%(Float) (+ (+ (Variables|Default|GetFasePasso) 0.19) 1.4) 1.5) 0.375)))
+  (bind iIo (Math|Float|Floor (/ (Math|Float|%(Float) (+ (Components|Animation|GetPosition :self (Variables|Default|GetManny)) 1.4) 1.5) 0.375)))
   (if (!= iIo (Variables|Default|GetPassoIo))
     (Variables|Default|SetPassoIo iIo)
     (Audio|PlaySound2D :Sound (Utilities|Array|Get(acopy) (Variables|Default|GetPassi) (Math|Random|RandomIntegerinRange :Min 0 :Max 3))
