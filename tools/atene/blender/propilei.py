@@ -1,7 +1,7 @@
 """Propilei di Mnesicle (437-432 a.C.), parametrici, master + LOD per iPad.
 
-Misure da Bohn 1882 (gia' in metri, p. 17-22), estratte il 4/12/2026. Le ali (Pinacoteca a nord-ovest,
-ala sud-ovest) e la rampa sono semplificate e in parte stimate: da verificare sui DWG del CSA Propylaea Project.
+Misure da Bohn 1882 (gia' in metri, p. 17-22), estratte il 4/12/2026. Pinacoteca dai DXF del CSA (sala, porta,
+finestre, quote; spessore dei muri stimato). L'ala sud-ovest e la rampa sono semplificate e in parte stimate.
 
 Sistema locale: x verso est (interno dell'Acropoli), y verso nord, z = stilobate del portico est.
 Uso: python3 propilei.py --out CARTELLA [--lod 0 1 2] [--render]
@@ -26,8 +26,13 @@ PROPILEI = dict(
     sala_ovest=(15.243, 18.128), dislivello=1.765,
     ionico_d=(1.035, 0.881), ionico_h=10.290, ionico_scan=24,
     gradini_ovest=(0.325, 0.297, 0.297, 0.297), pedata=0.60,
-    # ali (stime)
-    pinacoteca=(10.76, 8.97), ala_sud=(5.2, 8.0), d_ali=1.03, h_ali=5.85,
+    # ali: Pinacoteca dai DXF del CSA Propylaea Project (PRnwWING, (c) CSA 2009, solo come misure), ala sud stimata
+    pinacoteca=(10.75, 8.95), muro_pin=0.73,           # interno; spessore stimato (cornice a L ~12,2 m)
+    h_muro_pin=7.41, h_cornice_pin=0.38,               # coronamento interno 106,69-107,41; cornice PRcor 0,38
+    porta_pin=(4.87, 7.21, 4.87),                      # luce x dalla faccia interna ovest; h (100,06-104,93)
+    finestre_pin=((2.19, 3.01), (8.54, 9.35)), finestre_z=(2.47, 4.93),
+    portico_pin=5.90, h_anta_pin=5.40,                 # anta ovest: 5,90 oltre la faccia interna del muro sud, z max 105,40
+    ala_sud=(5.2, 8.0), d_ali=1.03, h_ali=5.40,
 )
 
 
@@ -199,7 +204,8 @@ def costruisci(P, lod):
     M.box("marmo", x_muro - tm / 2, -Yg_e, zr_o, x_muro + tm / 2, Yg_e, zr_e)
     # ali ovest: Pinacoteca (nord) e ala sud, con portico dorico in antis rivolto verso il passaggio
     Pa = dict(td.PARTENONE); Pa.update(h_echino=0.26, h_abaco=0.19, abaco=1.1, scanalature=20)
-    for s, (lw, ld) in ((1, P["pinacoteca"]), (-1, P["ala_sud"])):
+    pinacoteca(M, P, Pa, x_ovest - 1.4 - P["pinacoteca"][0] - 2 * P["muro_pin"], Wc / 2 + 0.5, -dz - 1.2, lod)
+    for s, (lw, ld) in ((-1, P["ala_sud"]),):
         y0 = s * (Wc / 2 + 0.5)
         y1 = y0 + s * ld
         xw0, xw1 = x_ovest - 1.4 - lw * 0.15, x_ovest - 1.4 + lw * 0.85
@@ -222,6 +228,59 @@ def costruisci(P, lod):
         v = [(xw0 - 0.5, yp - s * 0.9, ht), (xw1 + 0.5, yp - s * 0.9, ht), (xw1 + 0.5, y1, ht + 1.0), (xw0 - 0.5, y1, ht + 1.0)]
         M.faces("tegole", v, [(0, 1, 2, 3) if s < 0 else (3, 2, 1, 0)])
     return M
+
+
+def muro_con_aperture(M, mat, x0, x1, y0, y1, z0, z1, aperture):
+    """Muro lungo x con aperture [(xa, xb, za, zb)] (coordinate assolute)."""
+    x = x0
+    for xa, xb, za, zb in sorted(aperture):
+        M.box(mat, x, y0, z0, xa, y1, z1)
+        if za > z0:
+            M.box(mat, xa, y0, z0, xb, y1, za)
+        M.box(mat, xa, y0, zb, xb, y1, z1)
+        x = xb
+    M.box(mat, x, y0, z0, x1, y1, z1)
+
+
+def pinacoteca(M, P, Pa, xw0, y_front, zb, lod):
+    """Pinacoteca: sala 10,75 x 8,95 con porta fuori asse e due finestre a sud, portico dorico in antis a sud."""
+    Li, Wi = P["pinacoteca"]; t = P["muro_pin"]; H = P["h_muro_pin"]
+    xi0 = xw0 + t; xi1 = xi0 + Li                      # facce interne ovest/est
+    yi0 = y_front + P["portico_pin"]; yi1 = yi0 + Wi    # faccia interna sud / nord
+    xe0, xe1, ye1 = xi0 - t, xi1 + t, yi1 + t
+    M.box("marmo", xe0 - 0.4, y_front - 0.5, zb - 0.6, xe1 + 0.4, ye1 + 0.4, zb)              # euthynteria/stilobate
+    M.box("marmo_scuro", xi0, yi0, zb, xi1, yi1, zb + 0.02)                                  # pavimento della sala
+    pa, pb, ph = P["porta_pin"]; fa, fb = P["finestre_z"]
+    ap = [(xi0 + pa, xi0 + pb, zb + 0.06, zb + ph)] + [(xi0 + a, xi0 + b, zb + fa, zb + fb) for a, b in P["finestre_pin"]]
+    muro_con_aperture(M, "marmo", xe0, xe1, yi0 - t, yi0, zb, zb + H, ap)                    # muro sud
+    M.box("marmo", xe0, yi1, zb, xe1, ye1, zb + H)                                           # nord
+    M.box("marmo", xe0, yi0, zb, xi0, yi1, zb + H)                                           # ovest
+    M.box("marmo", xi1, yi0, zb, xe1, yi1, zb + H)                                           # est
+    M.box("marmo", xe0 + 0.05, yi0 + 0.05, zb + H - 0.2, xe1 - 0.05, yi1 - 0.05, zb + H - 0.19)  # soffitto
+    # portico: ante alle estremita' e 3 colonne doriche
+    ha = P["h_anta_pin"]
+    for xa, xb in ((xe0, xe0 + 0.9), (xe1 - 0.9, xe1)):
+        M.box("marmo", xa, y_front, zb, xb, yi0 - t, zb + ha)
+    yc = y_front + 0.75
+    for k in range(3):
+        xk = xe0 + 0.9 + (k + 1) * (xe1 - xe0 - 1.8) / 4
+        td.colonna(M, Pa, xk, yc, zb, lod, (0, 0), P["d_ali"], P["d_ali"] * 0.78, ha, scala=0.55)
+    # trabeazione del portico fino alla quota dei muri, poi cornice continua e tetto a padiglione
+    ya = y_front + 0.2
+    M.box("marmo", xe0, ya, zb + ha, xe1, yi0 - t, zb + ha + 0.78)
+    M.box("rosso", xe0 - 0.02, ya - 0.02, zb + ha + 0.70, xe1 + 0.02, ya + 0.5, zb + ha + 0.78)
+    M.box("marmo", xe0, ya + 0.04, zb + ha + 0.78, xe1, yi0 - t, zb + H)
+    n = 12; lt = 0.5
+    for k in range(n + 1):
+        xt = xe0 + lt / 2 + k * (xe1 - xe0 - lt) / n
+        M.box("blu", xt - lt / 2, ya + 0.02, zb + ha + 0.78, xt + lt / 2, ya + 0.12, zb + H - 0.02)
+    zc = zb + H; hc = P["h_cornice_pin"]; ag = 0.35
+    M.box("marmo", xe0 - ag, y_front - ag + 0.2, zc, xe1 + ag, ye1 + ag, zc + hc)
+    zr = zc + hc; hr = 1.6
+    x0, x1, y0, y1 = xe0 - ag, xe1 + ag, y_front - ag + 0.2, ye1 + ag
+    ym = (y0 + y1) / 2; dx = ym - y0
+    v = [(x0, y0, zr), (x1, y0, zr), (x1, y1, zr), (x0, y1, zr), (x0 + dx, ym, zr + hr), (x1 - dx, ym, zr + hr)]
+    M.faces("tegole", v, [(0, 1, 5, 4), (2, 3, 4, 5), (1, 2, 5), (3, 0, 4)])
 
 
 def crea(P, lod):
@@ -252,3 +311,4 @@ if __name__ == "__main__":
     if a.render and 0 in colls:
         td.render([colls[0]], os.path.join(a.out, "propilei_LOD0_ovest.png"), (-62, -26, 6), (-12, 0, 2), suolo_z=-12)
         td.render([colls[0]], os.path.join(a.out, "propilei_LOD0_est.png"), (22, 14, 5), (-6, 0, 5), suolo_z=-12)
+        td.render([colls[0]], os.path.join(a.out, "propilei_LOD0_pinacoteca.png"), (-46, -22, 4), (-28, 10, 2), suolo_z=-12)
