@@ -17,22 +17,25 @@ import bpy
 
 # ---------------------------------------------------------------- parametri
 PARTENONE = dict(
+    # misure da Penrose 1888 (piedi inglesi x 0,3048), estratte il 4/12/2026; "stima" = da verificare
     nome="Partenone",
-    stilobate=(69.503, 30.880),      # lunghezza (x, est-ovest), larghezza (y)
-    gradini=3, alzata=0.51, pedata=0.70,
+    stilobate=(69.537, 30.889),      # lunghezza (x, est-ovest), larghezza (y)  [p. 11-12]
+    alzate=(0.516, 0.516, 0.553), pedata=0.709,   # [p. 12, 17]
     colonne=(17, 8),                 # sui fianchi, sulla fronte
-    interasse_angolo=3.68,           # contrazione angolare
-    margine_asse=1.02,               # dal bordo dello stilobate all'asse della colonna d'angolo
-    h_colonna=10.43, d_inf=1.905, d_sup=1.482, scanalature=20, prof_scan=0.045,
-    entasi=0.017, inclinazione=0.07,
-    h_echino=0.53, h_abaco=0.33, abaco=2.05,
-    h_architrave=1.35, h_tenia=0.09, h_fregio=1.35, l_triglifo=0.845,
-    h_geison=0.60, aggetto_geison=0.62,
-    pendenza_tetto=math.radians(13.5),
-    curv_lungo=0.11, curv_corto=0.06,
-    # cella (semplificata)
-    cella=(50.0, 21.7), spessore_muro=1.2, gradini_cella=2, alzata_cella=0.345,
-    pronao_asse=28.0, d_pronao=1.71, h_pronao=10.0, colonne_pronao=6,
+    interasse_angolo=(3.701, 3.685), # fianco, fronte (contrazione angolare) [Tav. IV, derivati]
+    margine_asse=1.020,              # bordo stilobate -> asse colonna d'angolo [Tav. IV, derivato]
+    h_colonna=10.430, d_inf=1.905, d_inf_angolo=1.947, d_sup=1.488,   # [p. 13, 15, 17]
+    scanalature=20, prof_scan=0.045,
+    entasi=0.0174, inclinazione=0.0695,          # entasi a 4,21 m [p. 40]; 1:150 [p. 37]
+    h_echino=0.513, h_abaco=0.350, abaco=2.059, abaco_angolo=2.090,  # [p. 16]
+    h_architrave=1.349, h_tenia=0.114, h_fregio=1.346, l_triglifo=0.843,  # [p. 17]
+    h_geison=0.595, aggetto_geison=0.62,         # aggetto: stima da Tav. XVI
+    pendenza_tetto=math.radians(13.50),          # 6:25
+    curv_lungo=0.110, curv_corto=0.0695,         # [p. 30-32]
+    # cella: esterno 59,05 x 21,741 sul gradino superiore; naos interno 29,915 x 19,205; muri 1,167
+    cella=(51.0, 21.741), spessore_muro=1.167, gradini_cella=2, alzata_cella=0.345,
+    pronao_asse=28.67, d_pronao=1.647, d_opistodomo=1.717, h_pronao=10.0, colonne_pronao=6,
+    tramezzo_x=-8.6,
 )
 
 COLORI = {
@@ -92,9 +95,10 @@ class Mesh:
 # ---------------------------------------------------------------- costruzione
 def posizioni_colonne(P):
     L, W = P["stilobate"]
-    e = P["margine_asse"]; c = P["interasse_angolo"]
+    e = P["margine_asse"]
     nl, nw = P["colonne"]
     def assi(lun, n):
+        c = P["interasse_angolo"][0 if n == nl else 1]
         s = (lun - 2 * e - 2 * c) / (n - 3)
         xs = [-lun / 2 + e, -lun / 2 + e + c]
         for i in range(n - 4):
@@ -110,7 +114,7 @@ def posizioni_colonne(P):
     return sorted(pos), xs, ys
 
 
-def colonna(M, P, x, y, z0, lod, lean, d_inf=None, d_sup=None, H=None, scala=1.0):
+def colonna(M, P, x, y, z0, lod, lean, d_inf=None, d_sup=None, H=None, scala=1.0, abaco=None):
     d_inf = d_inf or P["d_inf"]; d_sup = d_sup or P["d_sup"]; H = H or P["h_colonna"]
     h_cap = (P["h_echino"] + P["h_abaco"]) * scala
     h_fusto = H - h_cap
@@ -140,7 +144,7 @@ def colonna(M, P, x, y, z0, lod, lean, d_inf=None, d_sup=None, H=None, scala=1.0
     lx, ly = lean
     cx, cy = x + lx * h_fusto / H, y + ly * h_fusto / H
     he = P["h_echino"] * scala
-    rA = P["abaco"] / 2 * 0.96 * scala
+    rA = (abaco or P["abaco"]) / 2 * 0.96 * scala
     ne = {0: 64, 1: 20, 2: 8}[lod]
     if lod == 0:
         ech = [(zc, R1 * 0.98), (zc + 0.03, R1 * 1.0), (zc + 0.04, R1 * 0.99), (zc + 0.07, R1 * 1.01), (zc + 0.08, R1 * 1.0)]
@@ -150,7 +154,7 @@ def colonna(M, P, x, y, z0, lod, lean, d_inf=None, d_sup=None, H=None, scala=1.0
     else:
         ech = [(zc, R1), (zc + he * 0.5, R1 + (rA - R1) * 0.7), (zc + he, rA)]
     M.rivoluzione("marmo", cx, cy, ech, ne)
-    a = P["abaco"] * scala; ha = P["h_abaco"] * scala
+    a = (abaco or P["abaco"]) * scala; ha = P["h_abaco"] * scala
     M.box_c("marmo", cx, cy, zc + he, a, a, ha)
     return zc + he + ha
 
@@ -158,19 +162,25 @@ def colonna(M, P, x, y, z0, lod, lean, d_inf=None, d_sup=None, H=None, scala=1.0
 def costruisci(P, lod):
     M = Mesh()
     L, W = P["stilobate"]
-    g, alz, ped = P["gradini"], P["alzata"], P["pedata"]
+    alz, ped = P["alzate"], P["pedata"]
+    g = len(alz)
     # crepidoma
+    z = 0.0
     for i in range(g):
         k = g - 1 - i
-        M.box("marmo", -L / 2 - k * ped, -W / 2 - k * ped, i * alz, L / 2 + k * ped, W / 2 + k * ped, (i + 1) * alz)
-    zs = g * alz
+        M.box("marmo", -L / 2 - k * ped, -W / 2 - k * ped, z, L / 2 + k * ped, W / 2 + k * ped, z + alz[i])
+        z += alz[i]
+    zs = z
     pos, xs, ys = posizioni_colonne(P)
     inc = P["inclinazione"]
     ztop = zs
     for (x, y) in pos:
         lx = -inc * (1 if x > 0 else -1) if abs(abs(x) - abs(xs[0])) < 0.01 else 0
         ly = -inc * (1 if y > 0 else -1) if abs(abs(y) - abs(ys[0])) < 0.01 else 0
-        ztop = colonna(M, P, x, y, zs, lod, (lx, ly))
+        angolo = lx != 0 and ly != 0
+        ztop = colonna(M, P, x, y, zs, lod, (lx, ly), d_inf=P["d_inf_angolo"] if angolo else None,
+                       d_sup=P["d_sup"] * P["d_inf_angolo"] / P["d_inf"] if angolo else None,
+                       abaco=P["abaco_angolo"] if angolo else None)
     # trabeazione: telaio rettangolare attorno al peristilio
     ex, ey = abs(xs[0]), abs(ys[0])
     fo = P["abaco"] / 2 - 0.08     # faccia esterna dell'architrave dall'asse
@@ -301,9 +311,10 @@ def costruisci(P, lod):
         n = P["colonne_pronao"]
         for i in range(n):
             y = -cw / 2 + 0.9 + i * (cw - 1.8) / (n - 1)
-            colonna(M, P, xp, y, zc0, lod, (0, 0), P["d_pronao"], P["d_pronao"] * 0.78, za - zc0, scala=0.85)
+            dp = P["d_pronao"] if s > 0 else P["d_opistodomo"]
+            colonna(M, P, xp, y, zc0, lod, (0, 0), dp, dp * 0.78, za - zc0, scala=0.85)
         M.box("marmo", min(xp, s * cl / 2) - (0.9 if s > 0 else 0), -cw / 2, za - 1.2, max(xp, s * cl / 2) + (0.9 if s < 0 else 0), cw / 2, za)
-    M.box("marmo_scuro", -7.5 - t / 2, -cw / 2, zc0, -7.5 + t / 2, cw / 2, za)
+    M.box("marmo_scuro", P["tramezzo_x"] - t / 2, -cw / 2, zc0, P["tramezzo_x"] + t / 2, cw / 2, za)
     return M, (L, W)
 
 
