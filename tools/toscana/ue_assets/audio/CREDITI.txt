@@ -1,0 +1,70 @@
+CREDITI DEI SUONI - FitClaude Toscana (Val d'Orcia)
+
+Registrazioni CC0 o di pubblico dominio: nessun obbligo di attribuzione, citate comunque per correttezza.
+Montaggio dei loop: prepara_cc0.py (ricampionamento mono 22,05 kHz, filtri, dissolvenze, silenzi tra un evento e l'altro).
+Il vento (S_vento) è sintetizzato da sintesi_suoni.py, senza campioni di terzi.
+
+S_acqua
+  433589 jackthemurray stream-river-water-up-close.wav
+  autore: jackthemurray   licenza: CC0
+  https://commons.wikimedia.org/wiki/File:433589_jackthemurray_stream-river-water-up-close.wav
+
+S_campanacci
+  457569 florianreichelt peaceful-sound-of-a-herd-of-cows-in-the-swiss-alps.wav
+  autore: florianreichelt   licenza: CC0
+  https://commons.wikimedia.org/wiki/File:457569_florianreichelt_peaceful-sound-of-a-herd-of-cows-in-the-swiss-alps.wav
+
+S_campane
+  Campane Dardine - Angelus Mezzogiorno.wav
+  autore: Cirolini P   licenza: CC0
+  https://commons.wikimedia.org/wiki/File:Campane_Dardine_-_Angelus_Mezzogiorno.wav
+
+S_galline
+  Chickens demanding food.ogg
+  autore: alys   licenza: Public domain
+  https://commons.wikimedia.org/wiki/File:Chickens_demanding_food.ogg
+
+S_campane_2
+  Church bells - Leverkusen, 2007.oga
+  autore: natalie   licenza: Public domain
+  https://commons.wikimedia.org/wiki/File:Church_bells_-_Leverkusen,_2007.oga
+
+S_campanacci
+  Corner of a sheep field in summer.ogg
+  autore: earthcalling   licenza: Public domain
+  https://commons.wikimedia.org/wiki/File:Corner_of_a_sheep_field_in_summer.ogg
+
+S_cornacchie
+  Corvus cornix.ogg
+  autore: Oona Räisänen (Mysid)   licenza: Public domain
+  https://commons.wikimedia.org/wiki/File:Corvus_cornix.ogg
+
+S_galline
+  Hen announcing shes lain an egg.ogg
+  autore: alys   licenza: Public domain
+  https://commons.wikimedia.org/wiki/File:Hen_announcing_shes_lain_an_egg.ogg
+
+S_galline
+  Hens leaving coop.ogg
+  autore: alys   licenza: Public domain
+  https://commons.wikimedia.org/wiki/File:Hens_leaving_coop.ogg
+
+S_trattore
+  Lawnmover diesel.ogg
+  autore: stephan   licenza: Public domain
+  https://commons.wikimedia.org/wiki/File:Lawnmover_diesel.ogg
+
+S_allodole (coro di uccelli)
+  Réveil des oiseaux.ogg
+  autore: Joseph Sardin   licenza: CC0
+  https://commons.wikimedia.org/wiki/File:R%C3%A9veil_des_oiseaux.ogg
+
+S_passo_ghiaia_1..4
+  Walking-on-gravel-38827.ogg
+  autore: non indicato   licenza: CC0
+  https://commons.wikimedia.org/wiki/File:Walking-on-gravel-38827.ogg
+
+S_cane
+  dog_barking_mono.wav
+  autore: Brandon Morris (caricato da HaelDB)   licenza: CC0 (doppia licenza OGA-BY 3.0 / CC0)
+  https://opengameart.org/content/dog-barking-mono
