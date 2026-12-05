@@ -66,3 +66,11 @@ Anche questi due file del progetto contengono solo coordinate e quote:
 Fuori da www.ysma.gr:
 - **repository-ysma.ekt.gr** (DSpace) contiene soprattutto l'archivio fotografico e documentale del restauro dell'Eretteo, 1979–87. Va consultato a parte per l'Eretteo.
 - **acropolisrestoration.ysma.gr** ha schede divulgative senza misure.
+
+### Pianta di Korres georiferita (6/12/2026)
+`../misure/korres_versante_ovest_EPSG2100.geojson` contiene quote e linee lette dalla tavola 2 di Korres, «Acropolis of Athens, Western Part and Slope», e portate in EPSG:2100. Il disegno non è incluso.
+- **Georiferimento:** colonnato est dei Propilei = origine del modello; asse del disegno = azimut 77,67°; scala 26,4 px/m a 200 dpi. Scarti di controllo: ~0,5 m sulla Porta Beulé e ~1,5 m sul tempio di Nike. Precisione stimata ±1,5 m.
+- **Quote nere:** stato attuale. Ce ne sono 33, lungo il muro nord e il limite sud della rampa e sulla via delle Panatenee.
+- **Quote rosse:** livelli della rampa mnesiclea ricostruiti da Korres. Ce ne sono 13, in genere circa 0,5 m sotto le nere.
+- **Linee:** muro nord, limite sud, asse ricostruito, svolta verso la via delle Panatenee, via delle Panatenee/Peripato, piede della scala del proaulio.
+- **Attenzione:** Korres giudica impossibile la rampa diritta coassiale e la ricostruisce spezzata. I dettagli sono in `rampa_diritta.json`, `_meta.attenzione_korres`.

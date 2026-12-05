@@ -1,0 +1,1124 @@
+{
+ "type": "FeatureCollection",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::2100"
+  }
+ },
+ "_meta": {
+  "fonte": "M. Korres, «Acropolis of Athens, Western Part and Slope», YSMA, tav. 2 (https://www.ysma.gr/wp-content/uploads/2025/09/Acropolis_Anavasis.pdf); solo coordinate e quote lette, il disegno non è incluso",
+  "georiferimento": "similitudine: colonnato est dei Propilei (pixel 4338,1559 a 200 dpi) = origine del modello 475720.9/4202427.1; asse verticale del disegno = azimut 77,67°; scala 26,4 px/m (colonne 26,25, croci della griglia a 20 m 26,5); controlli: Porta Beulé ~0,5 m, tempio di Nike ~1,5 m",
+  "precisione_xy_m": 1.5,
+  "datum_quote": "da verificare; 133,55 al piede della scala e 141,6 ai Propilei sono coerenti col datum di progetto (Dinsmoor)"
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475672.94,
+     4202428.17
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 133.55,
+    "descrizione": "piede della scala romana, angolo nord",
+    "lettura": "sicura",
+    "px": [
+     4040,
+     2790
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475677.25,
+     4202406.7
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 133.55,
+    "descrizione": "piede della scala romana, angolo sud",
+    "lettura": "sicura",
+    "px": [
+     4618,
+     2800
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475659.3,
+     4202425.5
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 129.29,
+    "descrizione": "muro nord della rampa",
+    "lettura": "incerta (129,29?)",
+    "px": [
+     4032,
+     3157
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475654.7,
+     4202424.18
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 128.1,
+    "descrizione": "muro nord",
+    "lettura": "sicura",
+    "px": [
+     4040,
+     3283
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475652.08,
+     4202423.42
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 127.5,
+    "descrizione": "muro nord, gomito",
+    "lettura": "sicura",
+    "px": [
+     4045,
+     3355
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475650.9,
+     4202420.83
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 127.2,
+    "descrizione": "muro nord",
+    "lettura": "sicura",
+    "px": [
+     4105,
+     3400
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475647.55,
+     4202416.61
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 126.3,
+    "descrizione": "muro nord",
+    "lettura": "sicura",
+    "px": [
+     4195,
+     3510
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475643.47,
+     4202412.23
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 125.4,
+    "descrizione": "muro nord",
+    "lettura": "sicura",
+    "px": [
+     4285,
+     3640
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475639.24,
+     4202407.62
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 124.5,
+    "descrizione": "muro nord",
+    "lettura": "sicura",
+    "px": [
+     4380,
+     3775
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475637.44,
+     4202402.58
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 123.5,
+    "descrizione": "muro nord",
+    "lettura": "sicura",
+    "px": [
+     4500,
+     3850
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475635.29,
+     4202398.23
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 122.5,
+    "descrizione": "muro nord",
+    "lettura": "sicura",
+    "px": [
+     4600,
+     3930
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475633.22,
+     4202393.51
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 121.5,
+    "descrizione": "muro nord",
+    "lettura": "sicura",
+    "px": [
+     4710,
+     4010
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475630.47,
+     4202389.23
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 120.5,
+    "descrizione": "muro nord, estremità ovest",
+    "lettura": "sicura",
+    "px": [
+     4805,
+     4105
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475627.94,
+     4202389.26
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 119.5,
+    "descrizione": "muro nord, testata",
+    "lettura": "sicura",
+    "px": [
+     4790,
+     4170
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475661.64,
+     4202414.26
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 129.0,
+    "descrizione": "asse dei Propilei",
+    "lettura": "sicura",
+    "px": [
+     4335,
+     3160
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475665.01,
+     4202401.51
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 129.0,
+    "descrizione": "limite sud",
+    "lettura": "sicura",
+    "px": [
+     4683,
+     3145
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475660.07,
+     4202400.16
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 127.5,
+    "descrizione": "limite sud",
+    "lettura": "sicura",
+    "px": [
+     4690,
+     3280
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475656.1,
+     4202399.17
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 126.5,
+    "descrizione": "limite sud",
+    "lettura": "sicura",
+    "px": [
+     4693,
+     3388
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475652.33,
+     4202397.96
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 125.5,
+    "descrizione": "limite sud",
+    "lettura": "sicura",
+    "px": [
+     4703,
+     3492
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475648.41,
+     4202396.75
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 124.5,
+    "descrizione": "limite sud, gomito",
+    "lettura": "sicura",
+    "px": [
+     4712,
+     3600
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475641.65,
+     4202385.08
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 121.5,
+    "descrizione": "limite sud",
+    "lettura": "sicura",
+    "px": [
+     4975,
+     3840
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475633.07,
+     4202380.88
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 120.2,
+    "descrizione": "svolta della strada",
+    "lettura": "media",
+    "px": [
+     5035,
+     4085
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475626.46,
+     4202382.73
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 119.8,
+    "descrizione": "strada verso la via delle Panatenee",
+    "lettura": "sicura",
+    "px": [
+     4950,
+     4245
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475618.6,
+     4202384.11
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 119.5,
+    "descrizione": "innesto nella via delle Panatenee",
+    "lettura": "media",
+    "px": [
+     4870,
+     4440
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475622.33,
+     4202389.19
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 119.2,
+    "descrizione": "via delle Panatenee",
+    "lettura": "sicura",
+    "px": [
+     4760,
+     4315
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475624.75,
+     4202397.67
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 118.2,
+    "descrizione": "via delle Panatenee",
+    "lettura": "sicura",
+    "px": [
+     4555,
+     4205
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475625.49,
+     4202399.58
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 118.0,
+    "descrizione": "via delle Panatenee",
+    "lettura": "sicura",
+    "px": [
+     4510,
+     4175
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475626.9,
+     4202403.76
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 117.4,
+    "descrizione": "via delle Panatenee",
+    "lettura": "sicura",
+    "px": [
+     4410,
+     4115
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475627.41,
+     4202406.78
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 117.0,
+    "descrizione": "via delle Panatenee",
+    "lettura": "sicura",
+    "px": [
+     4335,
+     4085
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475628.53,
+     4202410.52
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 116.5,
+    "descrizione": "via delle Panatenee",
+    "lettura": "sicura",
+    "px": [
+     4245,
+     4035
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475630.66,
+     4202414.08
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 116.0,
+    "descrizione": "via delle Panatenee",
+    "lettura": "sicura",
+    "px": [
+     4165,
+     3960
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475625.08,
+     4202405.88
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 114.67,
+    "descrizione": "asse dei Propilei, a valle",
+    "lettura": "media",
+    "px": [
+     4345,
+     4150
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475624.14,
+     4202411.11
+    ]
+   },
+   "properties": {
+    "tipo": "quota attuale (nero)",
+    "z": 116.2,
+    "descrizione": "pendio",
+    "lettura": "sicura",
+    "px": [
+     4205,
+     4145
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475659.04,
+     4202424.36
+    ]
+   },
+   "properties": {
+    "tipo": "quota ricostruita da Korres (rosso)",
+    "z": 128.0,
+    "descrizione": "muro nord",
+    "px": [
+     4060,
+     3170
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475661.75,
+     4202412.85
+    ]
+   },
+   "properties": {
+    "tipo": "quota ricostruita da Korres (rosso)",
+    "z": 128.0,
+    "descrizione": "asse",
+    "px": [
+     4372,
+     3165
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475662.62,
+     4202413.31
+    ]
+   },
+   "properties": {
+    "tipo": "quota ricostruita da Korres (rosso)",
+    "z": 129.0,
+    "descrizione": "asse (tra parentesi nel disegno: incerta)",
+    "px": [
+     4365,
+     3140
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475659.8,
+     4202412.89
+    ]
+   },
+   "properties": {
+    "tipo": "quota ricostruita da Korres (rosso)",
+    "z": 126.2,
+    "descrizione": "asse",
+    "px": [
+     4360,
+     3215
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475664.33,
+     4202409.04
+    ]
+   },
+   "properties": {
+    "tipo": "quota ricostruita da Korres (rosso)",
+    "z": 128.0,
+    "descrizione": "centro della rampa",
+    "px": [
+     4485,
+     3120
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475660.07,
+     4202400.16
+    ]
+   },
+   "properties": {
+    "tipo": "quota ricostruita da Korres (rosso)",
+    "z": 127.0,
+    "descrizione": "limite sud",
+    "px": [
+     4690,
+     3280
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475656.1,
+     4202399.17
+    ]
+   },
+   "properties": {
+    "tipo": "quota ricostruita da Korres (rosso)",
+    "z": 126.0,
+    "descrizione": "limite sud",
+    "px": [
+     4693,
+     3388
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475652.33,
+     4202397.96
+    ]
+   },
+   "properties": {
+    "tipo": "quota ricostruita da Korres (rosso)",
+    "z": 125.0,
+    "descrizione": "limite sud",
+    "px": [
+     4703,
+     3492
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475648.41,
+     4202396.75
+    ]
+   },
+   "properties": {
+    "tipo": "quota ricostruita da Korres (rosso)",
+    "z": 124.0,
+    "descrizione": "limite sud, gomito",
+    "px": [
+     4712,
+     3600
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475641.65,
+     4202385.08
+    ]
+   },
+   "properties": {
+    "tipo": "quota ricostruita da Korres (rosso)",
+    "z": 121.0,
+    "descrizione": "limite sud",
+    "px": [
+     4975,
+     3840
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475633.07,
+     4202380.88
+    ]
+   },
+   "properties": {
+    "tipo": "quota ricostruita da Korres (rosso)",
+    "z": 120.5,
+    "descrizione": "svolta della strada",
+    "px": [
+     5035,
+     4085
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475618.6,
+     4202384.11
+    ]
+   },
+   "properties": {
+    "tipo": "quota ricostruita da Korres (rosso)",
+    "z": 118.5,
+    "descrizione": "innesto nella via delle Panatenee",
+    "px": [
+     4870,
+     4440
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     475625.94,
+     4202378.93
+    ]
+   },
+   "properties": {
+    "tipo": "quota ricostruita da Korres (rosso)",
+    "z": 120.0,
+    "descrizione": "tra parentesi nel disegno: incerta",
+    "px": [
+     5045,
+     4280
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      475672.74,
+      4202429.1
+     ],
+     [
+      475651.95,
+      4202423.97
+     ],
+     [
+      475639.5,
+      4202407.68
+     ],
+     [
+      475630.43,
+      4202389.41
+     ],
+     [
+      475627.94,
+      4202389.26
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "linea",
+    "nome": "muro_nord_rampa"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      475676.56,
+      4202404.54
+     ],
+     [
+      475666.3,
+      4202401.79
+     ],
+     [
+      475648.61,
+      4202396.68
+     ],
+     [
+      475641.65,
+      4202385.08
+     ],
+     [
+      475637.88,
+      4202375.72
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "linea",
+    "nome": "limite_sud_rampa"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      475675.08,
+      4202416.62
+     ],
+     [
+      475657.15,
+      4202411.73
+     ],
+     [
+      475653.44,
+      4202409.18
+     ],
+     [
+      475648.17,
+      4202404.92
+     ],
+     [
+      475641.25,
+      4202401.08
+     ],
+     [
+      475639.43,
+      4202395.26
+     ],
+     [
+      475638.02,
+      4202391.07
+     ],
+     [
+      475635.49,
+      4202386.64
+     ],
+     [
+      475633.07,
+      4202380.88
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "linea",
+    "nome": "asse_rampa_korres"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      475633.07,
+      4202380.88
+     ],
+     [
+      475626.65,
+      4202382.77
+     ],
+     [
+      475618.6,
+      4202384.11
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "linea",
+    "nome": "strada_svolta_verso_panatenee"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      475658.89,
+      4202458.6
+     ],
+     [
+      475649.24,
+      4202443.5
+     ],
+     [
+      475638.74,
+      4202427.13
+     ],
+     [
+      475630.66,
+      4202414.08
+     ],
+     [
+      475627.41,
+      4202406.78
+     ],
+     [
+      475624.75,
+      4202397.67
+     ],
+     [
+      475622.33,
+      4202389.19
+     ],
+     [
+      475618.6,
+      4202384.11
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "linea",
+    "nome": "via_panatenee_peripato"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      475672.94,
+      4202428.17
+     ],
+     [
+      475677.25,
+      4202406.7
+     ]
+    ]
+   },
+   "properties": {
+    "tipo": "linea",
+    "nome": "scala_mnesiclea_proaulio_piede"
+   }
+  }
+ ]
+}

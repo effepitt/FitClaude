@@ -9,10 +9,11 @@
    "tanoulas_fig14_64": "T. Tanoulas (Greco 2010 fig. 14 p. 83 e fig. 64 p. 140): gradini ovest dei Propilei e accesso intorno al 480 a.C. (diagonale, verso il propylon arcaico); confermano che la rampa classica arriva in asse ai gradini ovest.",
    "dinsmoor1979": "Dinsmoor Jr. 1979 in Wright, Hesperia 63 (1994) fig. 1: gradino più basso dell'esastilo ovest 141,64; roccia sotto il tracciato.",
    "stevens1946": "Stevens, Hesperia 15 (1946): euthynteria di Agrippa 135,87-136,20 (terrazza nord).",
-   "korres_anavasis": "M. Korres, Acropolis of Athens, Western Part and Slope, YSMA (https://www.ysma.gr/wp-content/uploads/2025/09/Acropolis_Anavasis.pdf), tav. 2: quote attuali del terreno sull'asse della rampa 128.1-119.8 e 116-118 al piede, 133.55/133.65 al piede della scala romana. Non ancora georiferita: verifica da fare. Il piede a ~116-118 conferma Travlos 116.30."
+   "korres_anavasis": "M. Korres, Acropolis of Athens, Western Part and Slope, YSMA 2025 (https://www.ysma.gr/wp-content/uploads/2025/09/Acropolis_Anavasis.pdf), tav. 2. Georiferita: vedi korres_versante_ovest_EPSG2100.geojson."
   },
   "affidabilita_legenda": "alta = misura diretta; media = da pianta in scala o testo con numero; bassa = da veduta o ragionamento",
-  "nota": "Sostituisce come accesso principale il tracciato a tornanti da Stevens 1946 fig. 7 (accesso_stevens.json, ora ritenuto un percorso secondario o di fase)."
+  "nota": "Sostituisce come accesso principale il tracciato a tornanti da Stevens 1946 fig. 7 (accesso_stevens.json, ora ritenuto un percorso secondario o di fase).",
+  "attenzione_korres": "Korres (tav. 2, testo) giudica IMPOSSIBILE la rampa diritta coassiale di 22 m x 80 m e ne ricostruisce una diversa: scala mnesiclea nel proaulio fino a 133,55 (circa 22 m a ovest dei Propilei), poi rampa larga ~26 m verso ovest per ~20 m (fino a ~127,5), poi un tratto obliquo verso sud-ovest largo ~13 m e lungo ~25 m (pendenza ~22-25%) fino a ~120,5, e infine una svolta a nord-ovest (~13-15%) fino all'innesto nella via delle Panatenee a ~118,5-119,5 (circa 475619/4202384). Larghezza: arcaica 12 m, mnesiclea 24 m."
  },
  "asse": {
   "azimut_verso_ovest_gradi": 257.67,
