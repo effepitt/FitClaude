@@ -1,0 +1,208 @@
+{
+ "_meta": {
+  "descrizione": "Rampa diritta di Mnesicle (circa 437-432 a.C.), accesso classico ai Propilei: asse, bordi e muri di sostegno in EPSG:2100, quote in m s.l.m. (datum del progetto = Dinsmoor/Bohn).",
+  "fonti": {
+   "greco2010": "E. Greco (a cura di), Topografia di Atene I, SAIA-Pandemos 2010, par. 1.1 p. 75: rampa arcaica diritta larga 10 m; rampa mnesiclea rettilinea 'due volte più larga', lunga ca. 80 m, dal Peripatos all'ingresso; muro di sostegno nord in poros sotto la terrazza del monumento di Agrippa. Usato solo come misura (copyright Pandemos-SAIA, non ridistribuito).",
+   "korres_fig8": "M. Korres, veduta prospettica dell'Acropoli in età classica (Greco 2010 fig. 8, p. 66, da Economakis 1994): rampa rettilinea sull'asse dei Propilei, su un terrapieno con muri di sostegno, Agrippa a nord e Pyrgos di Nike a sud. Solo qualitativa.",
+   "travlos_fig56": "J. Travlos, percorso delle Panatenee (Greco 2010 fig. 56, p. 130, da Travlos 1971): ultimo tratto diritto verso est; quota 116,30 al piede, 141,30 ai Propilei. Scala ~1:5000, posizione ±5 m.",
+   "travlos_fig5": "J. Travlos, Acropoli nel 480 a.C. (Greco 2010 fig. 5, p. 62): rampa arcaica (n. 1) e suo muro nord, georiferita su Pyrgos e tempio arcaico, ±3 m.",
+   "tanoulas_fig14_64": "T. Tanoulas (Greco 2010 fig. 14 p. 83 e fig. 64 p. 140): gradini ovest dei Propilei e accesso intorno al 480 a.C. (diagonale, verso il propylon arcaico); confermano che la rampa classica arriva in asse ai gradini ovest.",
+   "dinsmoor1979": "Dinsmoor Jr. 1979 in Wright, Hesperia 63 (1994) fig. 1: gradino più basso dell'esastilo ovest 141,64; roccia sotto il tracciato.",
+   "stevens1946": "Stevens, Hesperia 15 (1946): euthynteria di Agrippa 135,87-136,20 (terrazza nord).",
+   "korres_anavasis": "M. Korres, Acropolis of Athens, Western Part and Slope, YSMA (https://www.ysma.gr/wp-content/uploads/2025/09/Acropolis_Anavasis.pdf), tav. 2: quote attuali del terreno sull'asse della rampa 128.1-119.8 e 116-118 al piede, 133.55/133.65 al piede della scala romana. Non ancora georiferita: verifica da fare. Il piede a ~116-118 conferma Travlos 116.30."
+  },
+  "affidabilita_legenda": "alta = misura diretta; media = da pianta in scala o testo con numero; bassa = da veduta o ragionamento",
+  "nota": "Sostituisce come accesso principale il tracciato a tornanti da Stevens 1946 fig. 7 (accesso_stevens.json, ora ritenuto un percorso secondario o di fase)."
+ },
+ "asse": {
+  "azimut_verso_ovest_gradi": 257.67,
+  "fonte": "asse dei Propilei (Kawerau 1906 Tav. VI, OSM)",
+  "affidabilita": "alta"
+ },
+ "sommita": {
+  "x": 475699.9,
+  "y": 4202422.6,
+  "z": 141.64,
+  "elemento": "gradino più basso dell'esastilo ovest, al centro del passaggio",
+  "fonte": "Dinsmoor 1979; OSM colonne ovest",
+  "affidabilita": "alta"
+ },
+ "piede": {
+  "x": 475621.75,
+  "y": 4202405.52,
+  "z": 116.3,
+  "fonte": "lunghezza 80 m da Greco 2010; quota 116,30 da Travlos fig. 56 (punto a ~6 m dal piede così calcolato)",
+  "affidabilita": "media"
+ },
+ "larghezza_m": {
+  "valore": 20.0,
+  "fonte": "Greco 2010 (2 x 10 m della rampa arcaica); coerente con la distanza tra terrazza di Agrippa (y ~4202427) e faccia nord del Pyrgos (y ~4202408)",
+  "affidabilita": "media"
+ },
+ "lunghezza_m": {
+  "valore": 80.0,
+  "fonte": "Greco 2010 'lunga ca. 80 metri'",
+  "affidabilita": "media"
+ },
+ "pendenza_media": {
+  "valore": 0.317,
+  "nota": "derivata: (141,64-116,30)/80 = 31,7%. Molto ripida per una rampa: possibile che il piede fosse più a ovest/più in alto, o che la parte bassa avesse gradini; da verificare",
+  "affidabilita": "bassa"
+ },
+ "bordo_nord": {
+  "punti": [
+   [
+    475697.76,
+    4202432.37,
+    141.64
+   ],
+   [
+    475678.23,
+    4202428.1,
+    135.3
+   ],
+   [
+    475658.69,
+    4202423.83,
+    128.97
+   ],
+   [
+    475639.15,
+    4202419.56,
+    122.63
+   ],
+   [
+    475619.61,
+    4202415.29,
+    116.3
+   ]
+  ],
+  "nota": "muro di sostegno nord in poros (blocchi visibili sotto la terrazza di Agrippa)",
+  "fonte": "Greco 2010; Korres fig. 8",
+  "affidabilita": "media"
+ },
+ "bordo_sud": {
+  "punti": [
+   [
+    475702.04,
+    4202412.83,
+    141.64
+   ],
+   [
+    475682.5,
+    4202408.56,
+    135.3
+   ],
+   [
+    475662.96,
+    4202404.29,
+    128.97
+   ],
+   [
+    475643.42,
+    4202400.02,
+    122.63
+   ],
+   [
+    475623.88,
+    4202395.75,
+    116.3
+   ]
+  ],
+  "nota": "nei primi ~25 m il lato sud è la faccia nord del Pyrgos di Nike; più a ovest muro di sostegno sul pendio",
+  "fonte": "Korres fig. 8; OSM Pyrgos",
+  "affidabilita": "media"
+ },
+ "asse_punti": [
+  [
+   475699.9,
+   4202422.6,
+   141.64
+  ],
+  [
+   475690.13,
+   4202420.46,
+   138.47
+  ],
+  [
+   475680.36,
+   4202418.33,
+   135.3
+  ],
+  [
+   475670.59,
+   4202416.19,
+   132.14
+  ],
+  [
+   475660.82,
+   4202414.06,
+   128.97
+  ],
+  [
+   475651.05,
+   4202411.92,
+   125.8
+  ],
+  [
+   475641.28,
+   4202409.79,
+   122.63
+  ],
+  [
+   475631.51,
+   4202407.65,
+   119.47
+  ],
+  [
+   475621.75,
+   4202405.52,
+   116.3
+  ]
+ ],
+ "controlli": [
+  {
+   "punto": "roccia all'angolo NO del Pyrgos (Dinsmoor 133,49)",
+   "xy": [
+    475681.88,
+    4202407.54
+   ],
+   "quota_rampa": 135.78,
+   "esito": "rampa ~2,3 m sopra la roccia: terrapieno, coerente"
+  },
+  {
+   "punto": "euthynteria di Agrippa 135,87-136,20 (Stevens 1946)",
+   "xy": [
+    475682.8,
+    4202431.6
+   ],
+   "quota_rampa": 135.94,
+   "esito": "la base di Agrippa è alla quota del bordo nord della rampa e a ~0,6 m a nord di esso: la terrazza poggia sul muro di sostegno nord"
+  },
+  {
+   "punto": "soglia della porta Beulé 126,50 (Bohn), struttura del III sec. d.C.",
+   "xy": [
+    475660.6,
+    4202415.2
+   ],
+   "quota_rampa": 128.72,
+   "esito": "la soglia tardoromana sta ~2 m sotto il piano della rampa: la porta fu costruita dopo lo smontaggio della rampa e la scalinata romana"
+  }
+ ],
+ "rampa_arcaica_480aC": {
+  "muro_nord": [
+   [
+    475612.0,
+    4202409.0
+   ],
+   [
+    475680.3,
+    4202419.8
+   ]
+  ],
+  "larghezza_m": 10,
+  "nota": "diritta, verso il propylon arcaico (orientamento diverso dai Propilei di Mnesicle)",
+  "fonte": "Travlos fig. 5; Greco 2010 par. 1.1",
+  "affidabilita": "media"
+ }
+}

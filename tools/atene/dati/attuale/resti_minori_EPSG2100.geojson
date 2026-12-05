@@ -1,0 +1,442 @@
+{
+ "type": "FeatureCollection",
+ "name": "resti_minori",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::2100"
+  }
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "nome": "Tempio arcaico (Archaios Naos), fondazioni della peristasi",
+    "quota_base": 152.2,
+    "fonte_quota": "Kawerau Tav. II 151,36–153,23, Stevens 1936 152,94 (−0,71)",
+    "fonte_pianta": "Kawerau 1906 Πίναξ Α΄ 1:500 su OSM",
+    "affidabilita": "media",
+    "errore_xy_m": 2.0,
+    "nota": "Greco 2010: 43,44 x 21,34 m"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       475791.43,
+       4202453.25
+      ],
+      [
+       475833.74,
+       4202459.74
+      ],
+      [
+       475837.31,
+       4202437.98
+      ],
+      [
+       475795.0,
+       4202431.65
+      ],
+      [
+       475791.43,
+       4202453.25
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nome": "Tempio di Roma e Augusto, fondazione",
+    "quota_base": 154.92,
+    "fonte_quota": "Kawerau Tav. IV 155,63 (−0,71)",
+    "fonte_pianta": "Kawerau Πίναξ Α΄ centro; lato ~7,9 m (OSM 8x8)",
+    "affidabilita": "media",
+    "errore_xy_m": 2.0,
+    "nota": "tempio rotondo d. ~7 m su podio quadrato"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       475895.64,
+       4202409.32
+      ],
+      [
+       475903.35,
+       4202411.06
+      ],
+      [
+       475901.61,
+       4202418.76
+      ],
+      [
+       475893.9,
+       4202417.03
+      ],
+      [
+       475895.64,
+       4202409.32
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nome": "Base della Atena Promachos",
+    "quota_base": 147.7,
+    "fonte_quota": "Stevens 1936 taglio 148,41 (−0,71)",
+    "fonte_pianta": "Kawerau Πίναξ Α΄",
+    "affidabilita": "bassa",
+    "errore_xy_m": 3.0,
+    "nota": "dimensioni stimate ~5,5 m"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       475759.19,
+       4202434.58
+      ],
+      [
+       475764.56,
+       4202435.79
+      ],
+      [
+       475763.35,
+       4202441.16
+      ],
+      [
+       475757.98,
+       4202439.95
+      ],
+      [
+       475759.19,
+       4202434.58
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nome": "Calcoteca, sala",
+    "quota_base": 149.7,
+    "fonte_quota": "Kawerau Tav. V muri 150,20–150,53 (−0,71); pavimenti perduti",
+    "fonte_pianta": "Kawerau Tav. V angolo NE e muro est; dimensioni Greco 2010 (Dinsmoor Jr.)",
+    "affidabilita": "media",
+    "errore_xy_m": 2.5,
+    "nota": "sala ~43 x 16 m; il lato ovest e il muro sud non sono conservati"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       475789.92,
+       4202383.15
+      ],
+      [
+       475749.12,
+       4202396.74
+      ],
+      [
+       475747.08,
+       4202380.87
+      ],
+      [
+       475787.88,
+       4202367.28
+      ],
+      [
+       475789.92,
+       4202383.15
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nome": "Calcoteca, portico nord",
+    "quota_base": 149.7,
+    "fonte_quota": "come la sala",
+    "fonte_pianta": "Greco 2010: profondo poco più di 4 m",
+    "affidabilita": "bassa",
+    "errore_xy_m": 3.0,
+    "nota": "colonne doriche; resti assenti"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       475790.46,
+       4202387.31
+      ],
+      [
+       475749.66,
+       4202400.91
+      ],
+      [
+       475749.12,
+       4202396.74
+      ],
+      [
+       475789.92,
+       4202383.15
+      ],
+      [
+       475790.46,
+       4202387.31
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nome": "Brauronion, stoa sud",
+    "quota_base": 148.2,
+    "fonte_quota": "Kawerau Tav. VI letto dello stilobate 148,93 (−0,71)",
+    "fonte_pianta": "Kawerau Tav. VI muro sud dell'Acropoli; dimensioni Greco 2010 (Stevens 1936, Travlos)",
+    "affidabilita": "bassa",
+    "errore_xy_m": 3.0,
+    "nota": "stoa ~38,20 x 6,80 m a dieci colonne; estensione a ovest incerta"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       475744.58,
+       4202381.12
+      ],
+      [
+       475708.33,
+       4202393.17
+      ],
+      [
+       475710.47,
+       4202399.62
+      ],
+      [
+       475746.72,
+       4202387.57
+      ],
+      [
+       475744.58,
+       4202381.12
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nome": "Brauronion, avancorpo est",
+    "quota_base": 148.2,
+    "fonte_quota": "come la stoa",
+    "fonte_pianta": "Greco 2010: ~9,15 x 6,85 m",
+    "affidabilita": "bassa",
+    "errore_xy_m": 3.0,
+    "nota": "sporge a nord sul lato interno"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       475744.58,
+       4202381.12
+      ],
+      [
+       475738.08,
+       4202383.28
+      ],
+      [
+       475740.96,
+       4202391.96
+      ],
+      [
+       475747.46,
+       4202389.8
+      ],
+      [
+       475744.58,
+       4202381.12
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nome": "Monumento di Agrippa (Eumene II), base",
+    "quota_base": 135.87,
+    "fonte_quota": "Stevens 1946 / Dinsmoor: euthynteria 135,87–136,20",
+    "fonte_pianta": "OpenStreetMap (ODbL)",
+    "affidabilita": "alta",
+    "errore_xy_m": 0.5,
+    "nota": ""
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       475679.64,
+       4202433.71
+      ],
+      [
+       475683.28,
+       4202434.19
+      ],
+      [
+       475685.36,
+       4202434.46
+      ],
+      [
+       475686.04,
+       4202429.4
+      ],
+      [
+       475680.32,
+       4202428.66
+      ],
+      [
+       475679.64,
+       4202433.71
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nome": "Porta Beulé",
+    "quota_base": 126.5,
+    "fonte_quota": "Bohn 1882 Taf. XXI soglia 126,50 (Kawerau 127,15 −0,71 = 126,44)",
+    "fonte_pianta": "OpenStreetMap (ODbL)",
+    "affidabilita": "alta",
+    "errore_xy_m": 0.5,
+    "nota": ""
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       475665.22,
+       4202403.97
+      ],
+      [
+       475659.29,
+       4202402.78
+      ],
+      [
+       475657.85,
+       4202409.91
+      ],
+      [
+       475663.06,
+       4202410.95
+      ],
+      [
+       475662.35,
+       4202414.42
+      ],
+      [
+       475661.64,
+       4202417.95
+      ],
+      [
+       475656.44,
+       4202416.9
+      ],
+      [
+       475654.7,
+       4202425.55
+      ],
+      [
+       475659.52,
+       4202426.89
+      ],
+      [
+       475660.54,
+       4202427.18
+      ],
+      [
+       475660.75,
+       4202426.17
+      ],
+      [
+       475663.08,
+       4202414.57
+      ],
+      [
+       475665.22,
+       4202403.97
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nome": "Casa delle Arrefore (Arreforion)",
+    "quota_base": null,
+    "fonte_quota": "non letta: da ricavare (Kawerau Tav. I/II)",
+    "fonte_pianta": "OpenStreetMap (ODbL)",
+    "affidabilita": "media",
+    "errore_xy_m": 0.5,
+    "nota": "quota di base mancante"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       475769.7,
+       4202481.56
+      ],
+      [
+       475780.07,
+       4202483.43
+      ],
+      [
+       475781.51,
+       4202475.51
+      ],
+      [
+       475781.88,
+       4202473.48
+      ],
+      [
+       475771.51,
+       4202471.61
+      ],
+      [
+       475769.7,
+       4202481.56
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}
