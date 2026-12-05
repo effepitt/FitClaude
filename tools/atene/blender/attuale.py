@@ -190,7 +190,9 @@ if __name__ == "__main__":
     cam.data.clip_end = 3000
     viste = [("attuale_frontale_ovest", (-330, 30, 128), (-60, 10, 146), 40, None),
              ("attuale_da_sudovest", (-330, -260, 260), (-40, 20, 140), 40, None),
-             ("attuale_pianta", (-60, 30, 600), None, None, 360)]
+             ("attuale_pianta", (-60, 30, 600), None, None, 360),
+             ("attuale_alta_ovest", (-320, 10, 270), (-50, 15, 135), 32, None),          # prospettica dall'alto da ovest
+             ("attuale_ingresso_alta", (-278, -73, 185), (-148, 12, 136), 38, None)]     # ingresso ovest, dall'alto da OSO
     # 1) modello da drone (stato attuale reale) + impronte OSM
     terr.hide_render = True
     for nome, loc, tgt, lens, orto in viste:
