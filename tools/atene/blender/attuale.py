@@ -180,7 +180,8 @@ if __name__ == "__main__":
     ap.add_argument("--dem", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--glb"); ap.add_argument("--lod", type=int, default=1)
     ap.add_argument("--epoca", choices=["oggi", "330"], default="oggi",
-                    help="330: senza scalinata romana, porta Beule', Agrippa; con la rampa di Mnesicle (Stevens 1946)")
+                    help="330: senza scalinata romana, porta Beule', Agrippa; con la rampa di Mnesicle")
+    ap.add_argument("--rampa", choices=["diritta", "stevens"], default="diritta")
     a = ap.parse_args(argv); os.makedirs(a.out, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     ter, drone, poly = dtm(a.dem, epoca=a.epoca)
@@ -194,7 +195,10 @@ if __name__ == "__main__":
             ter.appoggia(e, z0)
             mons.append(e)
     if a.epoca == "330":
-        A.accesso(ter)                   # rampa di Mnesicle (Stevens 1946, fig. 7) con muretti; adatta il terreno
+        if a.rampa == "stevens":
+            A.accesso(ter)               # rampa a tornante (Stevens 1946, fig. 7)
+        else:
+            A.rampa_diritta(ter)         # rampa rettilinea di Mnesicle (Greco 2010, par. 1.1): scelta di Fabio, 5/12/2026
     ter.salva_tif(os.path.join(a.out, f"terreno_{'attuale' if a.epoca == 'oggi' else '330'}_1m.tif"))
     terr = ter.mesh("Terreno_attuale")
     imp = impronte_mesh(ter, poly)

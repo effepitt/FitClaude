@@ -193,6 +193,54 @@ def accesso(ter):
         me.materials.append(m); coll.objects.link(bpy.data.objects.new(me.name, me))
 
 
+RAMPA_DIRITTA = dict(
+    # Greco (a c. di), Topografia di Atene 1 (2010), par. 1.1: rampa rettilinea di Mnesicle, ~80 m, larga il doppio della
+    # arcaica (10 m), dal Peripatos ai Propilei, muro di sostegno nord in poros sotto la terrazza di Agrippa; in uso fino
+    # alla scalinata di eta' claudia. Asse = asse dei Propilei; arriva al piede della crepidine ovest.
+    lunghezza=80.0, larghezza=20.0, fine=-24.8,   # fine: distanza lungo l'asse dall'origine dei Propilei (piede dei 4 gradini)
+    z_fine=141.35, muro=0.9, parapetto=1.0)
+
+
+def rampa_diritta(ter, P=RAMPA_DIRITTA):
+    """Rampa rettilinea a pendenza costante sull'asse dei Propilei; adatta il terreno (rilevato con muri di sostegno)."""
+    _, xp, yp, az, _ = [m for m in MONUMENTI if m[0] == "propilei"][0]
+    g = math.radians(az + CONV); u = np.array([math.sin(g), math.cos(g)]); v = np.array([-u[1], u[0]])
+    o = np.array([xp - ORIGINE[0], yp - ORIGINE[1]])
+    a1 = P["fine"]; a0 = a1 - P["lunghezza"]; W = P["larghezza"] / 2
+    z1 = P["z_fine"]; z0 = ter.quota(*(o + a0 * u))
+    pend = (z1 - z0) / P["lunghezza"]
+    print(f"rampa diritta: {P['lunghezza']:.0f} m da {z0:.2f} a {z1:.2f}, pendenza {100 * pend:.1f}%")
+    lx, ly = np.meshgrid(ter.xs, ter.ys)
+    A = (lx - o[0]) * u[0] + (ly - o[1]) * u[1]; C = (lx - o[0]) * v[0] + (ly - o[1]) * v[1]
+    Zr = z1 + (np.clip(A, a0, a1) - a1) * pend
+    dc = np.maximum(np.abs(C) - W - P["muro"], 0); da = np.maximum(np.maximum(a0 - A, A - a1), 0)
+    d = np.hypot(dc, np.where(A < a0, da, 0))                  # oltre la fine (a est) restano i Propilei: niente raccordo
+    dentro = (np.abs(C) <= W + P["muro"]) & (A >= a0) & (A <= a1)
+    f = np.clip(1 - d / 4.0, 0, 1); f = f * f * (3 - 2 * f)
+    fuori = ~dentro & (A <= a1)
+    # mesh: lastricato e due muri di sponda (dal terreno a 1 m sopra la rampa)
+    M = td.Mesh(); n = 17
+    ts = np.linspace(a0, a1, n)
+    V = [tuple(o + t * u + s * W * v) + (z1 + (t - a1) * pend,) for t in ts for s in (-1, 1)]
+    M.faces("strada", V, [(2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1) for k in range(n - 1)])
+    for s in (-1, 1):
+        for k in range(n - 1):
+            ta, tb = ts[k], ts[k + 1]
+            q = [o + ta * u + s * W * v, o + tb * u + s * W * v, o + tb * u + s * (W + P["muro"]) * v, o + ta * u + s * (W + P["muro"]) * v]
+            ztop = [z1 + (t - a1) * pend + P["parapetto"] for t in (ta, tb, tb, ta)]
+            zbot = [min(ter.quota(*p), z1 + (t - a1) * pend) - 1.5 for p, t in zip(q, (ta, tb, tb, ta))]
+            V = [(p[0], p[1], zb) for p, zb in zip(q, zbot)] + [(p[0], p[1], zt) for p, zt in zip(q, ztop)]
+            M.faces("mura", V, [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
+    ter.Z = np.where(dentro, Zr - 0.05, np.where(fuori, ter.Z * (1 - f) + np.minimum(ter.Z, Zr) * f, ter.Z))
+    coll = bpy.context.scene.collection; obs = []
+    for mat, (V, F) in M.parti.items():
+        me = bpy.data.meshes.new("Rampa_" + mat); me.from_pydata(V, [], F); me.validate(); me.update()
+        m = bpy.data.materials.new(mat); m.use_nodes = True
+        m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.42, 0.37, 0.30, 1) if mat == "strada" else (0.62, 0.56, 0.46, 1)
+        me.materials.append(m); ob = bpy.data.objects.new(me.name, me); coll.objects.link(ob); obs.append(ob)
+    return obs
+
+
 def mat_roccia():
     m = bpy.data.materials.new("roccia"); m.use_nodes = True
     nt = m.node_tree; bs = nt.nodes["Principled BSDF"]; bs.inputs["Roughness"].default_value = 0.9
