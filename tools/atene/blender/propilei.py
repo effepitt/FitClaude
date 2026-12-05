@@ -209,7 +209,7 @@ def costruisci(P, lod):
     # colonne ioniche della sala ovest (3 per lato del passaggio)
     for s in (-1, 1):
         for k in range(3):
-            xi = x_ovest + 2.6 + k * (Lsala - 4.0) / 2
+            xi = x_ovest + Lsala * (k + 1) / 4          # 4 campate uguali (~3,8 m), come in Kawerau 1906 e nelle colonne OSM
             ionica(M, xi, s * 2.95, -dz, P["ionico_d"][0], P["ionico_d"][1], P["ionico_h"], lod, P["ionico_scan"])
     # tetti a capanna: sala ovest (piu' bassa) e parte est
     def tetto(x0, x1, zr, Yg, hp):
@@ -224,8 +224,10 @@ def costruisci(P, lod):
     M.box("marmo", x_muro - tm / 2, -Yg_e, zr_o, x_muro + tm / 2, Yg_e, zr_e)
     # ali ovest: Pinacoteca (nord) e ala sud, con portico dorico in antis rivolto verso il passaggio
     Pa = dict(td.PARTENONE); Pa.update(h_echino=0.26, h_abaco=0.19, abaco=1.1, scanalature=20)
-    pinacoteca(M, P, Pa, x_ovest - 1.4 - P["pinacoteca"][0] - 2 * P["muro_pin"], Wc / 2 + 0.5, -dz - 1.2, lod)
-    ala_sud(M, P, Pa, x_ovest - 1.4 - P["pinacoteca"][0] - 2 * P["muro_pin"], -(Wc / 2 + 0.5), -dz, lod)
+    # posizione delle ali dalle impronte OSM e da Kawerau 1906 rispetto all'esastilo ovest: la Pinacoteca sporge ~8 m
+    # a ovest dell'esastilo, l'ala sud-ovest (accorciata per il santuario di Nike) solo ~5,6 m
+    pinacoteca(M, P, Pa, x_ovest - 8.0, Wc / 2 + 0.5, -dz - 1.2, lod)
+    ala_sud(M, P, Pa, x_ovest - 5.2, -(Wc / 2 + 0.5), -dz, lod)
     return M
 
 
