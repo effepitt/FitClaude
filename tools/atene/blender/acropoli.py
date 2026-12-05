@@ -23,7 +23,7 @@ ORIGINE = (475838.0, 4202403.0)      # Partenone = origine locale (EPSG:2100)
 CONV = 0.17                          # da azimut vero ad azimut di griglia (gradi)
 MONUMENTI = [
     # nome file, x, y, azimut vero dell'asse est (gradi), quota dello z=0 locale (m), centro locale da allineare
-    ("partenone", 475838.0, 4202403.0, 77.1, 156.51 - 1.585),   # stilobate 156,49-156,53 (Kawerau 1906, 4 angoli)
+    ("partenone", 475838.8, 4202400.6, 77.1, 156.51 - 1.585),   # centro dalla crepidine OSM e ortofoto (era 2,4 m a nord); stilobate 156,49-156,53 (Kawerau 1906)
     ("eretteo", 475827.5, 4202466.0, 85.2, 153.25 - 0.732),   # stilobate est 153,25, portico nord 150,25 (Kawerau 1906)
     ("propilei", 475720.9, 4202427.1, 77.5, 144.33),        # asse del colonnato est (origine del modello) da OSM e Kawerau 1906; portico est 144,33, sala ovest 142,56
     ("nike", 475686.9, 4202403.9, 95.2, 141.96),            # centro e asse dallo stilobate OSM (8,5 x 5,6 m) sul Pyrgos; piano 141,96 (Bohn)
