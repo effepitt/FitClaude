@@ -11,9 +11,12 @@ AspettoCompagni (enum E_AspettoCompagni, nei Details dell'attore BP_Camminata, c
   il cui corpo (tag 'Corpo') riproduce A_Camminata_MH_Bastone fotogramma per fotogramma alla posizione del manichino;
 - Greci: come Pellegrini, ma i ChildActor diventano BP_MH_*_Greco (chitone/himation e sandali), senza accessori,
   con A_Camminata_MH (camminata senza bastone).
-Le variabili interne Umani e Pellegrini si ricavano dall'enum all'inizio del BeginPlay (funzione AggiornaAspetto)."""
+Le variabili interne Umani e Pellegrini si ricavano dall'enum all'inizio del BeginPlay (funzione AggiornaAspetto).
+Tapis-roulant (UsaTapis, falso di default): ricevitore e client OSC, vedi tapis_osc.py; con UsaTapis il BeginPlay
+chiama AvviaTapis e la velocità (SpeedKmh) segue quella del tapis."""
 import sys; sys.path.insert(0, '/Users/main/fitclaude-toscana/tools/toscana/ue_assets/ue')
 import importlib, bp_common; importlib.reload(bp_common); from bp_common import *
+import tapis_osc; importlib.reload(tapis_osc)
 from editor_toolset.toolsets.blueprint import ContainerType
 A = '/Game/Toscana/Audio'
 bp = get_bp('BP_Camminata', unreal.Pawn)
@@ -111,6 +114,7 @@ cdo.set_editor_property('IntervalloCampaneMax', 480.0)
 cdo.set_editor_property('VolumeCampane', 1.0)
 cdo.set_editor_property('VolumeUccelli', 0.45)           # circa -7 dB rispetto a prima
 cdo.set_editor_property('Passi', [unreal.load_asset(f'{A}/S_passo_ghiaia_{i}') for i in range(1, 5)])
+tapis_osc.prepara(bp, ensure_var)   # variabili e funzioni OSC del tapis (UsaTapis resta falso)
 
 MIX = f'"{A}/SMix_Toscana.SMix_Toscana"'; CLS = f'"{A}/SC_Toscana.SC_Toscana"'
 fade = ''.join(f'''
@@ -241,6 +245,8 @@ dsl = f'''
   (bind asp (Math|Conversions|ToInteger(Byte) (Variables|Default|GetAspettoCompagni)))   ; Manichini 0, Pellegrini 1, Greci 2
   (Variables|Default|SetUmani (!= asp 0))
   (Variables|Default|SetPellegrini (== asp 1))
+  (if (Variables|Default|GetUsaTapis)
+    (CallFunction|AvviaTapis))
   (Audio|SetSoundMixClassOverride :InSoundMixModifier {MIX} :InSoundClass {CLS} :Volume (Variables|Default|GetVolumeGenerale) :Pitch 1.0 :FadeInTime 0.0 :bApplyToChildren true)
   (Audio|PushSoundMixModifier :InSoundMixModifier {MIX}){fade}
   (Components|Animation|SetPosition :self (Variables|Default|GetQuinn) :InPos 0.375 :bFireNotifies false)
@@ -308,6 +314,7 @@ _vecchi = BT.find_nodes(g)
 for _n in _vecchi: BT.delete_node(_n)
 print('nodi rimossi', len(_vecchi))
 print("WR", BT.write_graph_dsl(g, dsl))
+tapis_osc.collega(bp)   # Assign OnOscMessageReceived dopo AvviaTapis (il DSL non sa creare i nodi delegate)
 print('nodi ora', len(BT.find_nodes(g)))
 unreal.BlueprintEditorLibrary.compile_blueprint(bp)
 if 'ViaggiatoriUmani' in [str(v) for v in unreal.BlueprintEditorLibrary.list_member_variable_names(bp)]:
