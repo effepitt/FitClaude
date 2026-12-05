@@ -10,6 +10,7 @@ Lo stesso datum della scala di Bohn usata nel progetto: il Pyrgos di Nike è a 1
 | `osm/acropoli_resti_poligoni_EPSG2100.geojson` | 48 poligoni: monumenti e resti (Propilei con le colonne, Nike, Agrippa, porta Beulé, Partenone, Eretteo, mura, teatri, stoà, roccia nuda) |
 | `osm/acropoli_resti_linee_EPSG2100.geojson` | 171 linee: mura, muri, corrimano, scale e sentieri sull'Acropoli e sulle pendici |
 | `osm/acropoli_punti_EPSG2100.geojson` | 16 punti storici o quotati |
+| `quote_basi_edifici.csv` | 108 quote di stilobati, pavimenti, fondazioni e roccia vicina per tutti gli edifici della rocca: 98 da Kavvadias–Kawerau 1906 (fogli 1:200, pubblico dominio), le altre da Dinsmoor, Stevens e Bohn. Colonne: quota nella fonte, quota nel datum del progetto (Kawerau − 0,71 m), x/y EPSG:2100 con errore, tavola, affidabilità |
 | `quote_misurate_ovest_EPSG2100.csv` | 39 quote misurate nell'area ovest: 33 di W. B. Dinsmoor Jr. 1979, 5 di Bohn 1882 e 1 di Kaupert 1878 |
 | `modelli/zenodo_10319004_gizelis/acropoli_gizelis_CC-BY-4.0.glb` | modello fotogrammetrico da drone di tutta la rocca (circa 484 000 vertici, 2 texture) |
 
