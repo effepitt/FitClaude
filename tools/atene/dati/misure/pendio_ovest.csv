@@ -1,0 +1,70 @@
+x,y,z,tipo,incertezza_xy_m,incertezza_z_m,fonte,nota
+475695.2,4202431.7,140.27,misura,1.5,0.05,Dinsmoor Jr. 1979 in Wright 1994 fig. 1 (quota scritta),"terreno nell'area a nord dell'asse, davanti ai Propilei"
+475690.04,4202429.56,138.77,misura,1.5,0.05,Dinsmoor Jr. 1979 in Wright 1994 fig. 1 (quota scritta),roccia
+475688.82,4202428.57,138.29,misura,1.5,0.05,Dinsmoor Jr. 1979 in Wright 1994 fig. 1 (quota scritta),roccia
+475687.72,4202428.04,137.81,misura,1.5,0.05,Dinsmoor Jr. 1979 in Wright 1994 fig. 1 (quota scritta),roccia
+475687.37,4202429.26,137.31,misura,1.5,0.05,Dinsmoor Jr. 1979 in Wright 1994 fig. 1 (quota scritta),roccia
+475686.18,4202427.41,135.89,misura,1.5,0.05,Dinsmoor Jr. 1979 in Wright 1994 fig. 1 (quota scritta),area C (gradini della scalinata romana scavati)
+475685.5,4202427.26,134.32,misura,1.5,0.05,Dinsmoor Jr. 1979 in Wright 1994 fig. 1 (quota scritta),area C
+475683.27,4202427.55,130.36,misura,1.5,0.05,Dinsmoor Jr. 1979 in Wright 1994 fig. 1 (quota scritta),area C
+475677.54,4202426.68,128.04,misura,1.5,0.05,Dinsmoor Jr. 1979 in Wright 1994 fig. 1 (quota scritta),"area C, piede della scalinata"
+475681.88,4202407.54,133.49,misura,1.5,0.05,Dinsmoor Jr. 1979 in Wright 1994 fig. 1 (quota scritta),roccia all'angolo NO del Pyrgos (Wright p. 338)
+475678.82,4202409.64,133.04,misura,1.5,0.05,Dinsmoor Jr. 1979 in Wright 1994 fig. 1 (quota scritta),gradini tagliati nella roccia davanti alla faccia ovest del Pyrgos (Beulé)
+475678.76,4202405.3,132.6,misura,1.5,0.05,Dinsmoor Jr. 1979 in Wright 1994 fig. 1 (quota scritta),gradini nella roccia
+475679.79,4202403.21,132.06,misura,1.5,0.05,Dinsmoor Jr. 1979 in Wright 1994 fig. 1 (quota scritta),gradini nella roccia
+475681.55,4202402.44,133.91,misura,1.5,0.05,Dinsmoor Jr. 1979 in Wright 1994 fig. 1 (quota scritta),roccia al piede della faccia ovest del Pyrgos
+475681.36,4202399.37,133.42,misura,1.5,0.05,Dinsmoor Jr. 1979 in Wright 1994 fig. 1 (quota scritta),blocco a SO del Pyrgos (Iakovides)
+475680.19,4202399.41,131.52,misura,1.5,0.05,Dinsmoor Jr. 1979 in Wright 1994 fig. 1 (quota scritta),roccia
+475680.8,4202396.65,131.16,misura,1.5,0.05,Dinsmoor Jr. 1979 in Wright 1994 fig. 1 (quota scritta),roccia all'angolo SO del Pyrgos (Wright p. 338)
+475684.4,4202394.7,130.49,misura,1.5,0.05,Dinsmoor Jr. 1979 in Wright 1994 fig. 1 (quota scritta),roccia a sud del Pyrgos (Wright p. 338)
+475674.3,4202410.52,131.38,misura,1.5,0.05,Dinsmoor Jr. 1979 in Wright 1994 fig. 1 (quota scritta),roccia verso ovest
+475672.97,4202411.97,130.29,misura,1.5,0.05,Dinsmoor Jr. 1979 in Wright 1994 fig. 1 (quota scritta),roccia verso ovest
+475684.05,4202449.02,135.92,misura,1.5,0.05,Dinsmoor Jr. 1979 in Wright 1994 fig. 1 (quota scritta),terreno a nord (sotto la Pinacoteca)
+475663.24,4202415.78,128.0,"misura (superficie romana/tarda, non roccia)",3,0.3,"Bohn 1882 Taf. XXI (sezione sull'asse), posizione riportata dal centro della porta Beulé su OSM lungo l'asse dei Propilei","Podest antico ai piedi della scalinata romana (Bohn Taf. XXI -28,505)"
+475660.6,4202415.2,126.5,"misura (superficie romana/tarda, non roccia)",3,0.3,"Bohn 1882 Taf. XXI (sezione sull'asse), posizione riportata dal centro della porta Beulé su OSM lungo l'asse dei Propilei","soglia della porta Beulé (Bohn Taf. XXI -30,005)"
+475652.1,4202413.34,123.47,"misura (superficie romana/tarda, non roccia)",3,0.3,"Bohn 1882 Taf. XXI (sezione sull'asse), posizione riportata dal centro della porta Beulé su OSM lungo l'asse dei Propilei","piazza davanti alla porta Beulé (Bohn -33,030)"
+475651.42,4202413.19,122.27,"misura (superficie romana/tarda, non roccia)",3,0.3,"Bohn 1882 Taf. XXI (sezione sull'asse), posizione riportata dal centro della porta Beulé su OSM lungo l'asse dei Propilei","gradino della piazza (Bohn -34,230)"
+475650.73,4202413.04,119.15,"misura (superficie romana/tarda, non roccia)",3,0.3,"Bohn 1882 Taf. XXI (sezione sull'asse), posizione riportata dal centro della porta Beulé su OSM lungo l'asse dei Propilei","piede dei gradini a ovest (Bohn -37,350)"
+475595.9,4202367.5,110.0,misura,5,1,Kaupert 1878 (quota scritta),"pendice ovest sotto la porta Beulé (fuori dai 40 m, come riferimento lontano)"
+475640,4202385,118.2,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475640,4202395,118.9,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475640,4202405,119.0,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475640,4202415,118.4,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475640,4202425,116.8,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475640,4202435,114.0,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475645,4202385,119.2,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475645,4202395,120.4,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475645,4202405,120.8,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475645,4202415,120.3,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475645,4202425,118.6,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475645,4202435,115.3,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475650,4202385,120.2,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475650,4202395,121.7,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475650,4202405,122.3,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475650,4202415,122.0,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475650,4202425,120.3,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475650,4202435,116.8,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475655,4202385,121.2,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475655,4202395,123.0,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475655,4202405,123.9,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475655,4202415,123.7,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475655,4202425,121.9,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475655,4202435,118.3,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475660,4202385,122.2,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475660,4202395,124.2,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475660,4202405,125.3,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475660,4202415,125.2,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475660,4202425,123.5,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475660,4202435,119.9,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475665,4202385,123.2,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475665,4202395,125.4,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475665,4202405,126.7,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475665,4202415,126.7,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475665,4202425,125.1,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475665,4202435,121.6,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475670,4202385,124.1,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475670,4202395,126.6,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475670,4202435,123.6,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475675,4202385,125.1,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475675,4202395,127.8,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"
+475675,4202435,125.6,stima DSM,15,3,"GLO-30 DSM 30 m ricampionato −2,5 m (alberi): solo riempitivo","superficie attuale, bassa affidabilità"

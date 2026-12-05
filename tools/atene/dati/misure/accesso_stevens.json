@@ -1,0 +1,452 @@
+{
+ "_meta": {
+  "titolo": "Rampa di Mnesicle verso i Propilei, 420 a.C., da G. P. Stevens",
+  "fonte": "G. P. Stevens, \"Architectural Studies Concerning the Acropolis of Athens\", Hesperia 15 (1946), pp. 73-106: fig. 7 (p. 85, pianta 420 a.C., scala grafica 0-30 m), fig. 10 (p. 90, 174 a.C.), testo pp. 84-92. PDF ASCSA https://www.ascsa.edu.gr/uploads/media/hesperia/146883.pdf. Uso solo come misura: la pianta non va ridistribuita.",
+  "quote_controllo": "W. B. Dinsmoor Jr. 1979, pianta allo stato attuale, in J. C. Wright, Hesperia 63 (1994) fig. 1 (p. 324): roccia a sud-ovest del Pyrgos 130,49-131,52; angolo NO del Pyrgos 133,49; Pyrgos 141,96; BM davanti all'esastilo 142,70.",
+  "georeferenziazione": "similitudine (4 parametri) con 3 punti di controllo presi da OpenStreetMap (© OpenStreetMap contributors, ODbL): asse dell'esastilo ovest sulla linea delle colonne, centro dello stilobate del tempio di Nike, centro della sala interna della Pinacoteca. Scarti 0,01-0,03 m; scala ricavata 31,02 px/m contro 31,03 della scala grafica; rotazione 77,13° contro l'azimut 77,65° dei Propilei. Precisione reale circa ±1 m (disegno a mano e tracciamento OSM).",
+  "quote": "Pendenza uniforme 14% (Stevens p. 87). Ancoraggio: fine del primo tratto a 136,06 (Stevens p. 91, euthynteria del monumento di Agrippa 135,87-136,20). Ne risultano piede 131,57 (Dinsmoor: roccia 131,16-131,52) e fronte dell'esastilo 142,15 (pavimento 142,56 Bohn, BM 142,70): coerenti entro circa 0,5 m.",
+  "sistema": "EPSG:2100; quote in m s.l.m. (datum greco, coincide con la scala Bohn usata finora: Pyrgos 141,96)",
+  "stato": "TRACCIATO DI RIFERIMENTO (sostituisce superati/accesso_propilei.json, scartato: tornanti sul pendio sud inventati)",
+  "verifica": {
+   "Bohn_1882_pp_30_35-39": "Fonte indipendente (rilievo sul posto, 64 anni prima): niente scalinata nel V secolo; strada che sale dal Pyrgos lungo il muro di sostegno inferiore, tornante tra due tratti di muro paralleli a circa 5 m, ultima svolta dove si stacca la scaletta di Nike, poi passaggio centrale. Coincide con lo schema di Stevens (tratto lungo la faccia ovest, svolta presso Agrippa sopra il muro 9-10, diagonale alla piattaforma 3 della scaletta, passaggio centrale).",
+   "Dinsmoor_Jr_1979_(Wright_1994_fig_1)": "Quote misurate: roccia all'angolo SO del Pyrgos 131,16-131,52 (Stevens/14%: 131,57); angolo NO 133,49 (rampa lì circa 133,5); BM davanti all'esastilo 142,70 (rampa 142,15, pavimento 142,56). Scarti ≤0,5 m.",
+   "Wright_1994_pp_337-338": "La salita naturale passa a sud del bastione e gira lungo la sua faccia ovest; il pendio nord-ovest è inaccessibile (la roccia cade di 5 m verso il piedistallo di Agrippa): esclude percorsi più a nord-ovest e conferma il primo tratto lungo la faccia ovest. Wright cita \"Archaic and Classical rampways\" senza ridisegnarle.",
+   "Stevens_1946_pp_86-91": "Riscontri fisici: muro 9-10 con entrambe le facce grezze (fatto per essere sepolto sotto la rampa); base del monumento di Agrippa con conglomerato a gradini che segue la pendenza della rampa sul lato sud ed euthynteria a 135,87-136,20 sul lato nord.",
+   "punto_debole": "Nel primo tratto la rampa passa circa 1 m sotto il fondo delle nicchie del Pyrgos (134,6, Bohn p. 30): compatibile solo se le nicchie erano sopra il piano di calpestio. Il disegno di Stevens è a mano (scala delle colonne circa 3% diversa da quella grafica).",
+   "non_confermato": "La rampa dritta larga circa 10 m e lunga circa 80 m citata da siti divulgativi: nessuna pianta o fonte primaria accessibile; Tanoulas 1987/1994/1997 e Dinsmoor Jr. 1980 non sono open access."
+  }
+ },
+ "polilinea_asse": [
+  {
+   "id": "A0_piede_rampa_Stevens_1",
+   "x": 475679.94,
+   "y": 4202396.43,
+   "z": 131.57,
+   "progressiva_m": 0,
+   "larghezza_m": 3.4,
+   "pagina_px": [
+    2118,
+    2205
+   ],
+   "nota": "angolo SO del Pyrgos di Nike: inizio della rampa (Stevens fig. 7, punto 1: quota della roccia)"
+  },
+  {
+   "id": "A1_fine_primo_tratto",
+   "x": 475676.68,
+   "y": 4202428.35,
+   "z": 136.06,
+   "progressiva_m": 32.1,
+   "larghezza_m": 3.4,
+   "pagina_px": [
+    1130,
+    2083
+   ],
+   "nota": "fine del primo tratto, contro il muro ovest della terrazza 4 (Stevens fig. 10, punto 3: quota 136,06)"
+  },
+  {
+   "id": "A2_svolta_sopra_muro_9_10",
+   "x": 475686.01,
+   "y": 4202429.95,
+   "z": 137.38,
+   "progressiva_m": 41.5,
+   "larghezza_m": 3.6,
+   "pagina_px": [
+    1146,
+    1790
+   ],
+   "nota": "il secondo tratto sale verso est sopra il muro 9-10 (muro di sostegno della rampa, fig. 7)"
+  },
+  {
+   "id": "A3_tornante_9",
+   "x": 475686.46,
+   "y": 4202427.54,
+   "z": 137.73,
+   "progressiva_m": 44.0,
+   "larghezza_m": 3.0,
+   "pagina_px": [
+    1222,
+    1793
+   ],
+   "nota": "tornante presso la terrazza 9"
+  },
+  {
+   "id": "A4_arrivo_piattaforma_3",
+   "x": 475691.91,
+   "y": 4202413.97,
+   "z": 139.77,
+   "progressiva_m": 58.6,
+   "larghezza_m": 3.0,
+   "pagina_px": [
+    1670,
+    1722
+   ],
+   "nota": "arrivo alla piattaforma 3"
+  },
+  {
+   "id": "A5_piattaforma_3_scala_Nike",
+   "x": 475693.66,
+   "y": 4202412.39,
+   "z": 140.1,
+   "progressiva_m": 61.0,
+   "larghezza_m": 3.0,
+   "pagina_px": [
+    1730,
+    1680
+   ],
+   "nota": "piattaforma 3 = piede della scaletta del bastione di Nike (Stevens p. 87, verifica 5)"
+  },
+  {
+   "id": "A7_imbocco_passaggio_centrale",
+   "x": 475694.88,
+   "y": 4202421.23,
+   "z": 141.35,
+   "progressiva_m": 69.9,
+   "larghezza_m": 3.1,
+   "pagina_px": [
+    1471,
+    1582
+   ],
+   "nota": "fine del terzo tratto, imbocco del passaggio centrale"
+  },
+  {
+   "id": "A8_fronte_esastilo",
+   "x": 475700.41,
+   "y": 4202422.49,
+   "z": 142.15,
+   "progressiva_m": 75.6,
+   "larghezza_m": 3.1,
+   "pagina_px": [
+    1471,
+    1406
+   ],
+   "nota": "linea delle colonne dell'esastilo ovest, sull'asse"
+  }
+ ],
+ "tratti": [
+  {
+   "da": "A0_piede_rampa_Stevens_1",
+   "a": "A1_fine_primo_tratto",
+   "lunghezza_m": 32.1,
+   "pendenza_pct": 14.0
+  },
+  {
+   "da": "A1_fine_primo_tratto",
+   "a": "A2_svolta_sopra_muro_9_10",
+   "lunghezza_m": 9.5,
+   "pendenza_pct": 14.0
+  },
+  {
+   "da": "A2_svolta_sopra_muro_9_10",
+   "a": "A3_tornante_9",
+   "lunghezza_m": 2.5,
+   "pendenza_pct": 14.0
+  },
+  {
+   "da": "A3_tornante_9",
+   "a": "A4_arrivo_piattaforma_3",
+   "lunghezza_m": 14.6,
+   "pendenza_pct": 14.0
+  },
+  {
+   "da": "A4_arrivo_piattaforma_3",
+   "a": "A5_piattaforma_3_scala_Nike",
+   "lunghezza_m": 2.4,
+   "pendenza_pct": 14.0
+  },
+  {
+   "da": "A5_piattaforma_3_scala_Nike",
+   "a": "A7_imbocco_passaggio_centrale",
+   "lunghezza_m": 8.9,
+   "pendenza_pct": 14.0
+  },
+  {
+   "da": "A7_imbocco_passaggio_centrale",
+   "a": "A8_fronte_esastilo",
+   "lunghezza_m": 5.7,
+   "pendenza_pct": 14.0
+  }
+ ],
+ "lunghezza_totale_m": 75.6,
+ "muri_e_bordi": {
+  "rampa_tratto1_bordo_est": {
+   "pts": [
+    [
+     475678.42,
+     4202427.12
+    ],
+    [
+     475681.17,
+     4202407.12
+    ],
+    [
+     475681.49,
+     4202397.64
+    ]
+   ],
+   "nota": "bordo est del primo tratto (verso i terrazzamenti)"
+  },
+  "rampa_tratto1_bordo_ovest_parapetto": {
+   "pts": [
+    [
+     475675.16,
+     4202429.09
+    ],
+    [
+     475677.7,
+     4202406.53
+    ],
+    [
+     475678.41,
+     4202395.18
+    ]
+   ],
+   "nota": "bordo ovest del primo tratto, in linea con il muro 8"
+  },
+  "rampa_tratto2_bordo_est": {
+   "pts": [
+    [
+     475675.4,
+     4202426.6
+    ],
+    [
+     475684.66,
+     4202427.43
+    ]
+   ],
+   "nota": "bordo est del tratto che sale sopra il muro 9-10"
+  },
+  "rampa_tratto3_bordi": {
+   "pts": [
+    [
+     475688.02,
+     4202427.66
+    ],
+    [
+     475693.22,
+     4202414.6
+    ],
+    null,
+    [
+     475684.66,
+     4202427.43
+    ],
+    [
+     475690.7,
+     4202413.03
+    ]
+   ],
+   "nota": "bordi nord e sud del tratto diagonale 9 → 3"
+  },
+  "rampa_tratto4_bordi": {
+   "pts": [
+    [
+     475696.39,
+     4202419.96
+    ],
+    [
+     475696.38,
+     4202412.02
+    ],
+    null,
+    [
+     475693.32,
+     4202422.56
+    ],
+    [
+     475693.24,
+     4202414.94
+    ]
+   ],
+   "nota": "bordi del tratto 3 → passaggio centrale"
+  },
+  "piattaforma_3": {
+   "pts": [
+    [
+     475693.24,
+     4202414.94
+    ],
+    [
+     475696.38,
+     4202412.02
+    ],
+    [
+     475694.53,
+     4202409.28
+    ],
+    [
+     475691.55,
+     4202408.6
+    ],
+    [
+     475690.7,
+     4202413.03
+    ],
+    [
+     475693.24,
+     4202414.94
+    ]
+   ],
+   "nota": "piattaforma al piede della scaletta di Nike"
+  },
+  "scaletta_Nike": {
+   "pts": [
+    [
+     475692.68,
+     4202408.69
+    ],
+    [
+     475693.22,
+     4202406.34
+    ],
+    [
+     475691.49,
+     4202405.94
+    ],
+    [
+     475690.95,
+     4202408.3
+    ],
+    [
+     475692.68,
+     4202408.69
+    ]
+   ],
+   "nota": "scaletta verso il bastione (sale verso sud)"
+  },
+  "bastione_Nike_contorno": {
+   "pts": [
+    [
+     475693.92,
+     4202409.8
+    ],
+    [
+     475682.13,
+     4202407.11
+    ],
+    [
+     475681.75,
+     4202397.93
+    ],
+    [
+     475700.8,
+     4202396.33
+    ]
+   ],
+   "nota": "facce nord, ovest e sud del Pyrgos come in fig. 7"
+  },
+  "muro_8_e_terrazza_4": {
+   "pts": [
+    [
+     475683.97,
+     4202453.32
+    ],
+    [
+     475687.79,
+     4202435.18
+    ],
+    [
+     475685.07,
+     4202432.58
+    ],
+    [
+     475685.22,
+     4202431.95
+    ],
+    [
+     475675.01,
+     4202429.62
+    ],
+    [
+     475670.87,
+     4202450.17
+    ],
+    [
+     475683.97,
+     4202453.32
+    ]
+   ],
+   "nota": "terrazza 4 di Mnesicle (muri 5-6-7-8, poros), non attraversata dalla rampa"
+  },
+  "muro_9_10": {
+   "pts": [
+    [
+     475688.38,
+     4202432.61
+    ],
+    [
+     475675.02,
+     4202429.56
+    ],
+    [
+     475675.47,
+     4202427.58
+    ],
+    [
+     475688.83,
+     4202430.63
+    ],
+    [
+     475688.38,
+     4202432.61
+    ]
+   ],
+   "nota": "muro perpendicolare ai Propilei, sepolto, sostiene la rampa (p. 86)"
+  },
+  "muro_7_inclinato": {
+   "pts": [
+    [
+     475674.66,
+     4202429.7
+    ],
+    [
+     475664.44,
+     4202427.37
+    ]
+   ],
+   "nota": "muro inclinato 11-7 verso ovest (p. 87)"
+  },
+  "terrazzamenti_tra_i_tratti": {
+   "pts": [
+    [
+     475681.97,
+     4202427.51
+    ],
+    [
+     475684.68,
+     4202408.12
+    ],
+    null,
+    [
+     475679.89,
+     4202427.03
+    ],
+    [
+     475683.01,
+     4202407.74
+    ],
+    null,
+    [
+     475688.48,
+     4202419.14
+    ],
+    [
+     475690.54,
+     4202409.36
+    ],
+    [
+     475687.56,
+     4202408.68
+    ],
+    [
+     475685.65,
+     4202418.49
+    ],
+    [
+     475688.48,
+     4202419.14
+    ]
+   ],
+   "nota": "terrazze di sostegno con doni votivi (12, 13, 14; p. 87)"
+  }
+ }
+}
