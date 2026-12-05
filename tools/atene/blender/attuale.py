@@ -8,9 +8,9 @@ Terreno attuale (DTM 1 m, EPSG:2100):
   3. correzione locale verso le quote misurate (Dinsmoor Jr. 1979, Bohn, Kaupert) con raggio ~6 m;
   4. fuori dalla copertura del drone: Copernicus GLO-30, raccordato su 25 m.
 Scena: terreno + modello da drone (stato attuale) + impronte OSM; viste frontale da ovest, pianta, da sud-ovest.
-Con --ricostruzione aggiunge i modelli ricostruiti (glb) in trasparenza, per controllare che poggino sui resti.
+Con --glb mette i monumenti ricostruiti alla quota di base documentata (Kawerau 1906 ecc.) e adatta la roccia sotto di loro.
 
-Uso: python3 attuale.py --dem glo30.tif --out CARTELLA [--glb CARTELLA_GLB --ricostruzione]
+Uso: python3 attuale.py --dem glo30.tif --out CARTELLA [--glb CARTELLA_GLB]
 """
 import argparse, csv, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -26,6 +26,13 @@ DATI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "dati")
 ATT = os.path.join(DATI, "attuale")
 GLB = os.path.join(ATT, "modelli", "zenodo_10319004_gizelis", "acropoli_gizelis_CC-BY-4.0.glb")
 O = np.array(A.ORIGINE)
+SUOLO = ("roccia", "terreno", "fondo", "taglio", "piano", "soglia", "cortile", "gradin")   # elementi che sono suolo, non muri
+PESO = {"alta": 1.0, "media": 0.6, "bassa": 0.25}
+
+
+def quote_basi():
+    with open(os.path.join(ATT, "quote_basi_edifici.csv")) as f:
+        return list(csv.DictReader(r for r in f if not r.startswith("#")))
 
 
 def importa_drone():
@@ -102,15 +109,23 @@ def dtm(dem, half=(450, 350), passo=1.0):
         sel = ok & binary_dilation(buco, iterations=4)
         D[k] = griddata(np.c_[lx[sel], ly[sel]], D[sel], (lx[k], ly[k]), method="linear")
         D[k] = np.where(np.isnan(D[k]), griddata(np.c_[lx[sel], ly[sel]], D[sel], (lx[k], ly[k]), method="nearest"), D[k])
-    # correzione verso le quote misurate (raggio ~6 m)
-    pts = [(float(r["x"]), float(r["y"]), float(r["z"])) for r in csv.DictReader(open(os.path.join(ATT, "quote_misurate_ovest_EPSG2100.csv")))]
-    num = np.zeros(lx.shape); den = np.full(lx.shape, 0.15)
-    for x, y, z in pts:
+    # correzione verso le quote misurate: Dinsmoor/Bohn a ovest (raggio ~6 m) e quote di roccia, terreno e piani
+    # di calpestio da Kavvadias-Kawerau 1906 e altre fonti (quote_basi_edifici.csv, raggio ~4 m, peso per affidabilita')
+    pts = [(float(r["x"]), float(r["y"]), float(r["z"]), 6.0, 1.0)
+           for r in csv.DictReader(open(os.path.join(ATT, "quote_misurate_ovest_EPSG2100.csv")))]
+    for r in quote_basi():
+        if any(k in r["elemento"].lower() for k in SUOLO):
+            pts.append((float(r["x"]), float(r["y"]), float(r["z_datum_progetto"]), 4.0, PESO[r["affidabilita"]]))
+    num = np.zeros(lx.shape); den = np.full(lx.shape, 0.15); res = []
+    for x, y, z, s, w in pts:
         x, y = x - O[0], y - O[1]
         i, j = int(round((x - ter.xs[0]) / passo)), int(round((y - ter.ys[0]) / passo))
         if 0 <= j < D.shape[0] and 0 <= i < D.shape[1] and np.isfinite(D[j, i]):
-            g = np.exp(-((lx - x) ** 2 + (ly - y) ** 2) / 36.0)
-            num += g * (z - D[j, i]); den += g
+            g = w * np.exp(-((lx - x) ** 2 + (ly - y) ** 2) / (s * s))
+            num += g * (z - D[j, i]); den += g; res.append(z - D[j, i])
+    res = np.array(res)
+    print(f"quote misurate: {len(res)} punti, scarto drone-misura medio {res.mean():+.2f} m, mediano {np.median(res):+.2f}, "
+          f"|scarto| > 2 m in {np.sum(np.abs(res) > 2)} punti")
     D = np.where(cop, D + num / den, D)
     # raccordo con GLO-30 fuori dalla copertura
     dist = distance_transform_edt(cop, sampling=passo)
@@ -144,18 +159,6 @@ def impronte_mesh(ter, poly):
     return ob
 
 
-def fantasma(coll_obj, alpha=0.35):
-    for o in coll_obj.children_recursive:
-        if o.type == "MESH":
-            for s in o.material_slots:
-                if s.material:
-                    m = s.material.copy(); m.use_nodes = True
-                    b = m.node_tree.nodes.get("Principled BSDF")
-                    if b:
-                        b.inputs["Alpha"].default_value = alpha
-                    s.material = m
-
-
 def render(out, nome, loc, tgt, lens=35, orto=None):
     sc = bpy.context.scene; cam = sc.camera
     cam.location = loc
@@ -172,10 +175,19 @@ if __name__ == "__main__":
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     ap = argparse.ArgumentParser()
     ap.add_argument("--dem", required=True); ap.add_argument("--out", required=True)
-    ap.add_argument("--glb"); ap.add_argument("--ricostruzione", action="store_true"); ap.add_argument("--lod", type=int, default=1)
+    ap.add_argument("--glb"); ap.add_argument("--lod", type=int, default=1)
     a = ap.parse_args(argv); os.makedirs(a.out, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     ter, drone, poly = dtm(a.dem)
+    # monumenti ricostruiti alla quota di base documentata (vincolo): la roccia si adatta sotto di loro
+    mons = []
+    if a.glb:
+        for nome, x, y, az, z0 in A.MONUMENTI[:4]:
+            e = A.importa(os.path.join(a.glb, f"{nome}_LOD{a.lod}.glb"), nome)
+            e.location = (x - O[0], y - O[1], z0); e.rotation_euler = (0, 0, math.radians(90 - (az + A.CONV)))
+            bpy.context.view_layer.update()
+            ter.appoggia(e, z0)
+            mons.append(e)
     ter.salva_tif(os.path.join(a.out, "terreno_attuale_1m.tif"))
     terr = ter.mesh("Terreno_attuale")
     imp = impronte_mesh(ter, poly)
@@ -193,25 +205,24 @@ if __name__ == "__main__":
              ("attuale_pianta", (-60, 30, 600), None, None, 360),
              ("attuale_alta_ovest", (-320, 10, 270), (-50, 15, 135), 32, None),          # prospettica dall'alto da ovest
              ("attuale_ingresso_alta", (-278, -73, 185), (-148, 12, 136), 38, None)]     # ingresso ovest, dall'alto da OSO
+    def mostra(oggetti, si):
+        for o in oggetti:
+            for c in [o] + list(o.children_recursive):
+                c.hide_render = not si
     # 1) modello da drone (stato attuale reale) + impronte OSM
-    terr.hide_render = True
+    mostra(mons, False); mostra([terr], False); mostra([drone], True)
     for nome, loc, tgt, lens, orto in viste:
         render(a.out, nome + "_drone", loc, tgt, lens or 35, orto)
-    # 2) terreno ricostruito (senza edifici) + impronte OSM
-    terr.hide_render = False
-    for o in [drone] + list(drone.children_recursive):
-        o.hide_render = True
+    # 2) roccia senza edifici, con i piani di posa dei monumenti alla quota documentata + impronte OSM
+    mostra([drone], False); mostra([terr], True)
     for nome, loc, tgt, lens, orto in viste:
         render(a.out, nome + "_terreno", loc, tgt, lens or 35, orto)
-    # 3) ricostruzione in trasparenza sul modello da drone
-    if a.ricostruzione and a.glb:
-        for o in [drone] + list(drone.children_recursive):
-            o.hide_render = False
-        terr.hide_render = True
-        for nome, x, y, az, z0 in A.MONUMENTI[:4]:
-            e = A.importa(os.path.join(a.glb, f"{nome}_LOD{a.lod}.glb"), nome)
-            e.location = (x - O[0], y - O[1], z0); e.rotation_euler = (0, 0, math.radians(90 - (az + A.CONV)))
-            fantasma(e)
+    # 3) monumenti ricostruiti sulla roccia vincolata, e sul modello da drone per confronto
+    if mons:
+        mostra(mons, True)
+        for nome, loc, tgt, lens, orto in viste:
+            render(a.out, nome + "_vincolato", loc, tgt, lens or 35, orto)
+        mostra([terr], False); mostra([drone], True)
         for nome, loc, tgt, lens, orto in viste:
             render(a.out, nome + "_confronto", loc, tgt, lens or 35, orto)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(a.out, "acropoli_attuale.blend"))
