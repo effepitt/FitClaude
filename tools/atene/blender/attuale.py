@@ -199,6 +199,8 @@ if __name__ == "__main__":
             A.accesso(ter)               # rampa a tornante (Stevens 1946, fig. 7)
         else:
             A.rampa_diritta(ter)         # rampa rettilinea di Mnesicle (Greco 2010, par. 1.1): scelta di Fabio, 5/12/2026
+        import minori
+        mons.append(minori.costruisci(ter, A.ORIGINE, a.lod))     # Brauronion, Calcoteca, Promachos, tempio arcaico, Arreforion
     ter.salva_tif(os.path.join(a.out, f"terreno_{'attuale' if a.epoca == 'oggi' else '330'}_1m.tif"))
     terr = ter.mesh("Terreno_attuale")
     imp = impronte_mesh(ter, poly)
@@ -222,7 +224,8 @@ if __name__ == "__main__":
                 c.hide_render = not si
     if a.epoca == "330":
         mostra([drone, imp], False); mostra(mons + [terr], True)
-        for nome, loc, tgt, lens, orto in viste[2:] + [("attuale_ingresso_vicina", (-218, -33, 165), (-148, 12, 136), 38, None)]:
+        for nome, loc, tgt, lens, orto in viste[2:] + [("attuale_ingresso_vicina", (-218, -33, 165), (-148, 12, 136), 38, None),
+                                                       ("attuale_spianata", (-150, -150, 230), (-20, 25, 150), 35, None)]:
             render(a.out, nome.replace("attuale", "a330"), loc, tgt, lens or 35, orto)
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(a.out, "acropoli_330.blend"))
         sys.exit(0)
