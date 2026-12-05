@@ -241,6 +241,97 @@ def rampa_diritta(ter, P=RAMPA_DIRITTA):
     return obs
 
 
+def _oggetti(M, prefisso, colori):
+    coll = bpy.context.scene.collection; obs = []
+    for mat, (V, F) in M.parti.items():
+        me = bpy.data.meshes.new(prefisso + mat); me.from_pydata(V, [], F); me.validate(); me.update()
+        m = bpy.data.materials.new(mat); m.use_nodes = True
+        m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = colori.get(mat, (0.6, 0.55, 0.45, 1))
+        me.materials.append(m); ob = bpy.data.objects.new(me.name, me); coll.objects.link(ob); obs.append(ob)
+    return obs
+
+
+def rampa_korres(ter):
+    """Accesso ovest secondo M. Korres, «Acropolis of Athens, Western Part and Slope» (YSMA, tav. 2), georiferita
+    (dati/misure/korres_versante_ovest_EPSG2100.geojson, +-1,5 m): scala di Mnesicle nel cortile davanti ai Propilei
+    (141,35 -> 133,55, larga ~22 m), rampa larga ~26 m verso ovest fra muro nord e limite sud, tratto obliquo verso
+    sud-ovest fino alla svolta (120,5) e strada verso nord-ovest fino alla via delle Panatenee (118,5)."""
+    import json
+    K = json.load(open(os.path.join(rc.DATI, "misure", "korres_versante_ovest_EPSG2100.geojson")))
+    L = {f["properties"]["nome"]: np.array(f["geometry"]["coordinates"]) - ORIGINE
+         for f in K["features"] if f["geometry"]["type"] == "LineString"}
+    _, xp, yp, az, _ = [m for m in MONUMENTI if m[0] == "propilei"][0]
+    g = math.radians(az + CONV); u = np.array([math.sin(g), math.cos(g)]); v = np.array([-u[1], u[0]])
+    o = np.array([xp - ORIGINE[0], yp - ORIGINE[1]])
+    lx, ly = np.meshgrid(ter.xs, ter.ys); P2 = np.c_[lx.ravel(), ly.ravel()]
+    Z0 = ter.Z.copy()
+    M = td.Mesh()
+    # 1. scala nel cortile: dal piede dei gradini ovest dei Propilei alla linea del piede della scala
+    piede = L["scala_mnesiclea_proaulio_piede"]
+    ap = [float((p - o) @ u) for p in piede]; cp = sorted(float((p - o) @ v) for p in piede)
+    a_alto, a_basso = -24.8, float(np.mean(ap)); z_alto, z_basso = 141.35, 133.55
+    n = max(2, round((z_alto - z_basso) / 0.30)); al = (z_alto - z_basso) / n; ped = (a_alto - a_basso) / n
+    def W(a, c, z):
+        p = o + a * u + c * v
+        return (float(p[0]), float(p[1]), z)
+    for k in range(n):
+        a0 = a_basso + k * ped; z1 = z_basso + (k + 1) * al
+        q = [(a0, cp[0]), (a_alto, cp[0]), (a_alto, cp[1]), (a0, cp[1])]
+        V = [W(a, c, z_basso - 1.0) for a, c in q] + [W(a, c, z1) for a, c in q]
+        M.faces("gradini", V, [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
+    A = (lx - o[0]) * u[0] + (ly - o[1]) * u[1]; C = (lx - o[0]) * v[0] + (ly - o[1]) * v[1]
+    in_scala = (A >= a_basso) & (A <= a_alto) & (C >= cp[0]) & (C <= cp[1])
+    ter.Z = np.where(in_scala, z_basso + (A - a_basso) / (a_alto - a_basso) * (z_alto - z_basso) - 0.4, ter.Z)
+    # 2. rampa fra muro nord e limite sud, quota dal profilo dell'asse (quote rosse e nere di Korres)
+    asse = L["asse_rampa_korres"]
+    z_asse = np.array([133.55, 127.0, 126.0, 124.8, 123.0, 122.0, 121.5, 121.0, 120.5])[:len(asse)]
+    def z_su_asse(X, Y):
+        best = np.full(X.shape, np.inf); zz = np.zeros(X.shape)
+        for k in range(len(asse) - 1):
+            (x0, y0), (x1, y1) = asse[k], asse[k + 1]; dx, dy = x1 - x0, y1 - y0
+            t = np.clip(((X - x0) * dx + (Y - y0) * dy) / (dx * dx + dy * dy), 0, 1)
+            d = np.hypot(X - x0 - t * dx, Y - y0 - t * dy); m = d < best
+            best[m] = d[m]; zz[m] = (z_asse[k] + t * (z_asse[k + 1] - z_asse[k]))[m]
+        return zz
+    poli = np.vstack([L["muro_nord_rampa"], L["limite_sud_rampa"][::-1]])
+    dentro = Path(poli).contains_points(P2).reshape(lx.shape) & ~in_scala
+    Zr = z_su_asse(lx, ly)
+    # 3. strada della svolta verso la via delle Panatenee (larga ~8 m)
+    S = L["strada_svolta_verso_panatenee"]; zS = np.array([120.5, 119.6, 118.5])
+    D = np.full(lx.shape, np.inf); ZS = np.zeros(lx.shape)
+    for k in range(len(S) - 1):
+        (x0, y0), (x1, y1) = S[k], S[k + 1]; dx, dy = x1 - x0, y1 - y0
+        t = np.clip(((lx - x0) * dx + (ly - y0) * dy) / (dx * dx + dy * dy), 0, 1)
+        d = np.hypot(lx - x0 - t * dx, ly - y0 - t * dy); m = d < D
+        D[m] = d[m]; ZS[m] = (zS[k] + t * (zS[k + 1] - zS[k]))[m]
+    strada = (D <= 4.0) & ~dentro
+    sup = dentro | strada
+    Zsup = np.where(dentro, Zr, ZS)
+    dist = distance_transform_edt(~sup, sampling=ter.passo); f = np.clip(1 - dist / 4.0, 0, 1); f = f * f * (3 - 2 * f)
+    ter.Z = np.where(sup, Zsup - 0.05, np.where(in_scala, ter.Z, ter.Z * (1 - f) + np.minimum(ter.Z, gaussian_filter(np.where(sup, Zsup, ter.Z), 2)) * f))
+    # lastricato (celle di 1 m) e muri di sostegno lungo muro nord e limite sud
+    js, is_ = np.where(sup)
+    for j, i in zip(js, is_):
+        x, y, z = ter.xs[i], ter.ys[j], Zsup[j, i] + 0.02
+        h = ter.passo / 2
+        M.faces("strada", [(x - h, y - h, z), (x + h, y - h, z), (x + h, y + h, z), (x - h, y + h, z)], [(0, 1, 2, 3)])
+    for nome in ("muro_nord_rampa", "limite_sud_rampa"):
+        pts = L[nome]
+        for k in range(len(pts) - 1):
+            a, b = pts[k], pts[k + 1]; Lk = np.hypot(*(b - a))
+            for t0 in np.arange(0, Lk, 2.0):
+                t1 = min(Lk, t0 + 2.0); p0 = a + (b - a) * t0 / Lk; p1 = a + (b - a) * t1 / Lk
+                nrm = np.array([-(b - a)[1], (b - a)[0]]) / Lk * 0.45
+                zt0 = float(z_su_asse(np.array([p0[0]]), np.array([p0[1]]))[0]) + 1.0
+                zt1 = float(z_su_asse(np.array([p1[0]]), np.array([p1[1]]))[0]) + 1.0
+                zb0 = min(ter.quota(*p0), zt0 - 1) - 2.0; zb1 = min(ter.quota(*p1), zt1 - 1) - 2.0
+                q = [p0 - nrm, p1 - nrm, p1 + nrm, p0 + nrm]; zt = [zt0, zt1, zt1, zt0]; zb = [zb0, zb1, zb1, zb0]
+                V = [(p[0], p[1], z) for p, z in zip(q, zb)] + [(p[0], p[1], z) for p, z in zip(q, zt)]
+                M.faces("mura", V, [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
+    print(f"accesso Korres: scala {n} gradini ({al:.2f} x {ped:.2f} m), rampa {int(dentro.sum())} m2, strada {int(strada.sum())} m2")
+    return _oggetti(M, "Korres_", {"strada": (0.42, 0.37, 0.30, 1), "mura": (0.62, 0.56, 0.46, 1), "gradini": (0.80, 0.76, 0.68, 1)})
+
+
 def mat_roccia():
     m = bpy.data.materials.new("roccia"); m.use_nodes = True
     nt = m.node_tree; bs = nt.nodes["Principled BSDF"]; bs.inputs["Roughness"].default_value = 0.9
