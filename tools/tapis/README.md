@@ -1,0 +1,53 @@
+# Ponte tapis roulant ↔ Unreal
+
+`ftms_ponte.py` collega il Toorx Mirage C80 (con il modulo TRX APP GATE 3.0) alla scena Unreal
+sul Mac. Non serve la chiave API di Claude.
+
+```
+tapis ──Bluetooth FTMS──▶ ftms_ponte.py ──OSC/UDP 8000──▶ Unreal (BP_Camminata.SpeedKmh)
+      ◀──Control Point───              ◀──OSC/UDP 8001──
+```
+
+## Installazione (una volta)
+
+```
+cd ~/fitclaude-toscana && git pull
+pip3 install bleak
+```
+
+Al primo avvio macOS chiede il permesso Bluetooth per il Terminale: concedilo
+(Impostazioni di Sistema → Privacy e sicurezza → Bluetooth).
+
+## Prove, in ordine
+
+1. **Scansione**, con il tapis acceso e il modulo inserito:
+   `python3 tools/tapis/ftms_ponte.py scansiona`
+   Cerca una riga con `<-- FTMS!` oppure un nome tipo "TRX", "Toorx", "Mirage".
+2. **Ispezione** (scrive un registro `ispezione_*.txt` da mandare a Claude):
+   `python3 tools/tapis/ftms_ponte.py ispeziona TRX`
+   Dice se il tapis espone FTMS e quali comandi accetta (velocità, pendenza).
+3. **Ponte**: `python3 tools/tapis/ftms_ponte.py ponte TRX`
+   Mostra velocità, pendenza, distanza, tempo, battito e li manda a Unreal.
+   Dalla tastiera: `v 5.5`, `p 2`, `+`, `-`, `a` (avvia), `s` (stop), `q` (esci).
+4. **Senza tapis**: `python3 tools/tapis/ftms_ponte.py simula` manda dati finti a Unreal,
+   così la scena si prova anche prima di avere il modulo.
+
+Limiti di sicurezza: `--max-velocita 8` e `--max-pendenza 6` (predefiniti). La chiave magnetica
+del tapis resta lo stop d'emergenza.
+
+## Messaggi OSC
+
+Dal ponte a Unreal (porta 8000), tutti float:
+`/fitclaude/tapis/velocita` (km/h), `/pendenza` (%), `/distanza` (m), `/tempo` (s), `/battito` (bpm).
+Testo: `/fitclaude/tapis/connesso`, `/risposta`, `/evento`.
+
+Da Unreal al ponte (porta 8001): `/fitclaude/comando/velocita <km/h>`,
+`/comando/pendenza <%>`, `/comando/avvia`, `/comando/stop`, `/comando/pausa`.
+In futuro sarà Claude a usare questi stessi comandi.
+
+## Lato Unreal
+
+Plugin **OSC** (incluso in Unreal) attivo. In BP_Camminata, su BeginPlay: `Create OSC Server`
+(127.0.0.1, 8000), evento `OnOscMessageReceived`: se l'indirizzo è `/fitclaude/tapis/velocita`
+imposta `SpeedKmh`; se è `/pendenza` imposta `PendenzaTapis` (solo HUD). Per i comandi:
+`Create OSC Client` (127.0.0.1, 8001) e `Send OSC Message`.
