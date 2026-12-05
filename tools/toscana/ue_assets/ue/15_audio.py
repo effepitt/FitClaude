@@ -38,7 +38,7 @@ for k, (r, fall) in ATT.items():
     except Exception as e: print('lpf', e)
     a.set_editor_property('attenuation', s); EAL.save_loaded_asset(a); att[k] = a
 
-LOOP = ['vento', 'allodole', 'cornacchie', 'campane', 'campane_2', 'acqua', 'cane', 'galline', 'campanacci', 'trattore']
+LOOP = ['vento', 'allodole', 'cornacchie', 'acqua', 'cane', 'galline', 'campanacci', 'trattore']
 for f in os.listdir(SRC):
     if not f.endswith('.wav'): continue
     n = f[:-4]; w = unreal.load_asset(f'{D}/S_{n}')
@@ -64,7 +64,9 @@ for k, pts in E.items():
         a.set_actor_label(f'Suono_{k}_{i:03d}'); a.set_folder_path(f'Audio/{k}')
         c = a.get_component_by_class(unreal.AudioComponent)
         c.set_editor_property('sound', w); c.set_editor_property('volume_multiplier', VOL[k])
-        c.set_editor_property('auto_activate', True)
+        # le campane non sono in loop: le fa suonare BP_Camminata ogni tanto, solo dal campanile più vicino
+        c.set_editor_property('auto_activate', k != 'campane')
+        if k == 'campane': a.tags = [unreal.Name('Campanile')]
         # sfasa i loop di emettitori dello stesso tipo, così non suonano all'unisono
         c.set_editor_property('pitch_multiplier', 1.0 + ((i * 37) % 11 - 5) * 0.012)
         tot += 1

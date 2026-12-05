@@ -97,6 +97,14 @@ sassi = list(csv.DictReader(open(f'{SRC}/pos_sasso.csv')))
 kd = kdtree.KDTree(len(sassi))
 for i, r in enumerate(sassi): kd.insert((float(r['X']) / 100, float(r['Y']) / 100, 0), i)
 kd.balance()
+# v4: niente acqua sulla strada. fiumi_tagli.csv (attraversamenti.py) elenca i punti entro la fascia della strada,
+# salvo quelli sotto i ponti: si tolgono e il nastro si spezza lì
+import os
+TAGLI = set()
+if os.path.exists(f'{SRC}/fiumi_tagli.csv'):
+    TAGLI = {(int(r['Line']), int(r['Idx'])) for r in csv.DictReader(open(f'{SRC}/fiumi_tagli.csv'))}
+rows = [r for r in rows if (int(r['Line']), int(r['Idx'])) not in TAGLI]
+print('RIVE punti tolti', len(TAGLI))
 lines = {}
 for r in rows: lines.setdefault(int(r['Line']), []).append(r)
 clear(); bm = bmesh.new(); uv = bm.loops.layers.uv.new(); col = bm.loops.layers.color.new('Col')
@@ -106,7 +114,7 @@ for li, rr in lines.items():
     rr.sort(key=lambda r: int(r['Idx']))
     segs, cur = [], [rr[0]]
     for p_, q_ in zip(rr, rr[1:]):
-        if int(q_['Idx']) - int(p_['Idx']) > 3: segs.append(cur); cur = []
+        if int(q_['Idx']) - int(p_['Idx']) > 3 or any((li, x) in TAGLI for x in range(int(p_['Idx']) + 1, int(q_['Idx']))): segs.append(cur); cur = []
         cur.append(q_)
     segs.append(cur)
     for sg in segs:

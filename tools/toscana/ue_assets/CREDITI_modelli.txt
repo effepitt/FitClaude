@@ -1,0 +1,23 @@
+CREDITI MODELLI 3D — FitClaudeToscana
+
+Zaino dei pellegrini (SM_Zaino, /Game/Toscana/MetaHumans/Pellegrino)
+  Titolo:   "Backpack for a wandering wizard"
+  Autore:   a9908244 (Fab)
+  Link:     https://www.fab.com/listings/9973d782-cad6-451c-bc4c-b407f209b9c3
+  Licenza:  Creative Commons Attribution (CC-BY)
+  Modifiche: mesh unite, ruotate e scalate (55 cm di altezza), decimate da circa 2,5 milioni a 9.000 triangoli;
+             i 25 materiali originali sono cotti in un'unica texture da 1024 px
+             (tools/toscana/blender/zaino_pellegrino.py).
+
+Capi MetaHuman (Epic Games, Fab, Standard License, gratuiti)
+  MetaHuman Cargo Pants, Boots, Tucked T Shirt Variants, Sweater, Slim Jeans Variants.
+
+Cappello di feltro e bastone (SM_Cappello, SM_Bastone): modellati per il progetto
+  (tools/toscana/blender/accessori_pellegrino.py).
+
+Abiti greci (chitone, himation; /Game/Comuni/AbitiGreci) — base di partenza
+  Titolo:   "Roman style outfits"
+  Autore:   a9908244 (Fab)
+  Link:     https://www.fab.com/listings/fbf517b2-d1a2-4690-98c4-599cc9150ab8
+  Licenza:  Creative Commons Attribution (CC-BY)
+  Modifiche: adattati in Blender al corpo MetaHuman, ridotti, ricolorati e legati allo scheletro metahuman_base_skel.
