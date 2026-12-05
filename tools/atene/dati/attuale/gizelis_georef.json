@@ -1,0 +1,12 @@
+{
+ "fonte": "Gizelis, Zenodo 10319004, CC BY 4.0",
+ "metodo": "perimetro del pianoro (quota > -17,9 unita) adattato al poligono OSM Akropoli (IoU 0,92); quota dalla mediana degli scarti su 39 quote Dinsmoor/Bohn e la vetta Kaupert (+-4 m nella zona ovest)",
+ "rotazione_z_gradi": 120.50000000000001,
+ "scala": 6.839999999999989,
+ "traslazione_EPSG2100": [
+  475947.73306184704,
+  4202575.629459341,
+  263.63
+ ],
+ "nota": "coordinate Blender dopo import glTF (x, -z, y): EPSG2100 = R(theta)*s*(x_b, y_b) + t; z = s*z_b + t_z"
+}

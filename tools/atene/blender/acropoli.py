@@ -26,7 +26,7 @@ MONUMENTI = [
     ("partenone", 475838.0, 4202403.0, 77.1, 156.5 - 1.585),
     ("eretteo", 475827.5, 4202466.0, 85.2, 149.6),          # stima
     ("propilei", 475713.0, 4202424.0, 77.5, 144.4),         # sala ovest 142,6 + 1,765
-    ("nike", 475675.5, 4202399.3, 94.0, 141.96),            # sul Pyrgos a ovest dell'ala sud (Bohn: piano 141,96); posizione stimata +-5 m
+    ("nike", 475686.9, 4202403.9, 95.2, 141.96),            # centro e asse dallo stilobate OSM (8,5 x 5,6 m) sul Pyrgos; piano 141,96 (Bohn)
     ("hephaisteion", 475383.3, 4202859.5, 103.0, None),     # quota dal DEM
 ]
 
