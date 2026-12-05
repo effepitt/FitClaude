@@ -28,6 +28,7 @@ GLB = os.path.join(ATT, "modelli", "zenodo_10319004_gizelis", "acropoli_gizelis_
 O = np.array(A.ORIGINE)
 SUOLO = ("roccia", "terreno", "fondo", "taglio", "piano", "soglia", "cortile", "gradin")   # elementi che sono suolo, non muri
 PESO = {"alta": 1.0, "media": 0.6, "bassa": 0.25}
+POSTERIORI = ("Scalinata romana", "Porta Beulé", "Monumento di Agrippa", "Tempio di Roma e Augusto", "Cisterna romana (Dexameni)")
 
 
 def quote_basi():
@@ -88,7 +89,7 @@ def impronte_osm(lx, ly, buffer_m=1.5, passo=1.0):
     return binary_dilation(M, iterations=max(1, int(buffer_m / passo))), poly
 
 
-def dtm(dem, half=(450, 350), passo=1.0):
+def dtm(dem, half=(450, 350), passo=1.0, epoca="oggi"):
     ter = A.Terreno(dem, half=half, passo=passo, roccia=False)
     lx, ly = np.meshgrid(ter.xs, ter.ys)
     drone = importa_drone()
@@ -114,6 +115,8 @@ def dtm(dem, half=(450, 350), passo=1.0):
     pts = [(float(r["x"]), float(r["y"]), float(r["z"]), 6.0, 1.0)
            for r in csv.DictReader(open(os.path.join(ATT, "quote_misurate_ovest_EPSG2100.csv")))]
     for r in quote_basi():
+        if epoca == "330" and r["edificio"] in POSTERIORI and "roccia" not in r["elemento"].lower():
+            continue                     # piani di opere successive al 330 a.C. (gradini, soglie): non sono il suolo di allora
         if any(k in r["elemento"].lower() for k in SUOLO):
             pts.append((float(r["x"]), float(r["y"]), float(r["z_datum_progetto"]), 4.0, PESO[r["affidabilita"]]))
     num = np.zeros(lx.shape); den = np.full(lx.shape, 0.15); res = []
@@ -176,9 +179,11 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--dem", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--glb"); ap.add_argument("--lod", type=int, default=1)
+    ap.add_argument("--epoca", choices=["oggi", "330"], default="oggi",
+                    help="330: senza scalinata romana, porta Beule', Agrippa; con la rampa di Mnesicle (Stevens 1946)")
     a = ap.parse_args(argv); os.makedirs(a.out, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    ter, drone, poly = dtm(a.dem)
+    ter, drone, poly = dtm(a.dem, epoca=a.epoca)
     # monumenti ricostruiti alla quota di base documentata (vincolo): la roccia si adatta sotto di loro
     mons = []
     if a.glb:
@@ -188,7 +193,9 @@ if __name__ == "__main__":
             bpy.context.view_layer.update()
             ter.appoggia(e, z0)
             mons.append(e)
-    ter.salva_tif(os.path.join(a.out, "terreno_attuale_1m.tif"))
+    if a.epoca == "330":
+        A.accesso(ter)                   # rampa di Mnesicle (Stevens 1946, fig. 7) con muretti; adatta il terreno
+    ter.salva_tif(os.path.join(a.out, f"terreno_{'attuale' if a.epoca == 'oggi' else '330'}_1m.tif"))
     terr = ter.mesh("Terreno_attuale")
     imp = impronte_mesh(ter, poly)
     sc = bpy.context.scene
@@ -209,6 +216,12 @@ if __name__ == "__main__":
         for o in oggetti:
             for c in [o] + list(o.children_recursive):
                 c.hide_render = not si
+    if a.epoca == "330":
+        mostra([drone, imp], False); mostra(mons + [terr], True)
+        for nome, loc, tgt, lens, orto in viste[2:] + [("attuale_ingresso_vicina", (-218, -33, 165), (-148, 12, 136), 38, None)]:
+            render(a.out, nome.replace("attuale", "a330"), loc, tgt, lens or 35, orto)
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(a.out, "acropoli_330.blend"))
+        sys.exit(0)
     # 1) modello da drone (stato attuale reale) + impronte OSM
     mostra(mons, False); mostra([terr], False); mostra([drone], True)
     for nome, loc, tgt, lens, orto in viste:
