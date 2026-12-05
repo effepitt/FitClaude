@@ -48,7 +48,8 @@ In futuro sarà Claude a usare questi stessi comandi.
 
 ## Lato Unreal
 
-Plugin **OSC** (incluso in Unreal) attivo. In BP_Camminata, su BeginPlay: `Create OSC Server`
-(127.0.0.1, 8000), evento `OnOscMessageReceived`: se l'indirizzo è `/fitclaude/tapis/velocita`
-imposta `SpeedKmh`; se è `/pendenza` imposta `PendenzaTapis` (solo HUD). Per i comandi:
-`Create OSC Client` (127.0.0.1, 8001) e `Send OSC Message`.
+Già fatto in FitClaudeToscana (script `ue/tapis_osc.py`): plugin **OSC** attivo; in BP_Camminata
+l'interruttore `UsaTapis` (spento di default), la variabile `PendenzaTapis` e la funzione
+`ComandoTapis(nome, valore)`. Il server OSC ascolta su **0.0.0.0:8000** (con 127.0.0.1 il plugin
+si lega all'IP di rete del Mac e non riceve niente); il ponte invia comunque a 127.0.0.1:8000.
+I comandi partono verso 127.0.0.1:8001. Provato con `simula` in entrambe le direzioni.
