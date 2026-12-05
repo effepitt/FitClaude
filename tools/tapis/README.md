@@ -11,7 +11,8 @@ tapis ──Bluetooth FTMS──▶ ftms_ponte.py ──OSC/UDP 8000──▶ Un
 ## Installazione (una volta)
 
 ```
-cd ~/fitclaude-toscana && git pull
+cd ~/fitclaude-toscana
+git fetch origin main && git checkout origin/main -- tools/tapis
 pip3 install bleak
 ```
 
