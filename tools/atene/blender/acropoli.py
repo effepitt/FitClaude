@@ -85,14 +85,19 @@ class Terreno:
                     M[j, i] = True; T[j, i] = hit[0].z - 0.03
         if not M.any():
             return
-        D = np.where(M, T - self.Z, 0.0)
-        # raccordo morbido: media gaussiana delle correzioni sul bordo (niente spigoli da cella piu' vicina)
-        sig = raccordo / (2 * self.passo)
-        num = gaussian_filter(D, sig); den = gaussian_filter(M.astype(float), sig)
-        dist = distance_transform_edt(~M, sampling=self.passo)
-        f = np.clip(1 - dist / raccordo, 0, 1) ** 2 * (3 - 2 * np.clip(1 - dist / raccordo, 0, 1)) / 1.0
-        Dm = np.where(den > 1e-4, num / np.maximum(den, 1e-4), 0.0)
-        self.Z = np.where(M, T, self.Z + Dm * f)
+        # continuita' roccia-fondazione: sotto l'impronta (+ margine) la roccia arriva al fondo della base;
+        # fuori, il pendio non puo' scendere piu' ripido di 1:1,5 (rinfianco/roccia sotto la fondazione sugli strapiombi)
+        # ne' salire piu' di 1:1 sopra la base (niente lembi di roccia che risalgono fino all'edificio).
+        dist, (jj, ii) = distance_transform_edt(~M, sampling=self.passo, return_indices=True)
+        Tn = T[jj, ii]; margine = 1.5; d = np.maximum(dist - margine, 0.0)
+        basso = Tn - 1.5 * d; alto = Tn + 1.0 * d + 0.3
+        R = max(raccordo, 20.0); vicino = dist <= R
+        w = np.clip((R - dist) / 5.0, 0, 1)
+        Z = np.where(dist <= margine, Tn, np.clip(self.Z, basso, alto))
+        Z = Z * w + self.Z * (1 - w)
+        # raccordo morbido delle pieghe del vincolo, senza toccare l'impronta
+        Zs = gaussian_filter(Z, 1.0 / self.passo)
+        self.Z = np.where(M, T, np.where(vicino & (dist > margine), Zs, Z))
 
     def mesh(self, nome="Terreno"):
         xs, ys, Z = self.xs, self.ys, self.Z

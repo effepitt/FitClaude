@@ -116,7 +116,13 @@ def costruisci(ter, origine, lod=1):
             continue
         W = np.array(f["geometry"]["coordinates"][0])[:-1] - O
         q = p.get("quota_base")
-        z = float(q) if q not in (None, "None", "") else float(min(ter.quota(x, y) for x, y in W)) + 0.3
+        if q not in (None, "None", ""):
+            z = float(q)
+        else:                                                        # quota mancante: mediana della roccia dentro l'impronta
+            from matplotlib.path import Path
+            gx, gy = np.meshgrid(np.arange(W[:, 0].min(), W[:, 0].max(), 1.0), np.arange(W[:, 1].min(), W[:, 1].max(), 1.0))
+            P = np.c_[gx.ravel(), gy.ravel()]; P = P[Path(W).contains_points(P)]
+            z = float(np.median([ter.quota(x, y) for x, y in P])) if len(P) else float(min(ter.quota(x, y) for x, y in W)) + 0.3
         r = edificio(nome, W, z, lod)
         if r is None:
             continue
