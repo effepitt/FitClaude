@@ -310,11 +310,22 @@ def rampa_korres(ter):
     dist = distance_transform_edt(~sup, sampling=ter.passo); f = np.clip(1 - dist / 4.0, 0, 1); f = f * f * (3 - 2 * f)
     ter.Z = np.where(sup, Zsup - 0.05, np.where(in_scala, ter.Z, ter.Z * (1 - f) + np.minimum(ter.Z, gaussian_filter(np.where(sup, Zsup, ter.Z), 2)) * f))
     # lastricato (celle di 1 m) e muri di sostegno lungo muro nord e limite sud
-    js, is_ = np.where(sup)
-    for j, i in zip(js, is_):
-        x, y, z = ter.xs[i], ter.ys[j], Zsup[j, i] + 0.02
-        h = ter.passo / 2
-        M.faces("strada", [(x - h, y - h, z), (x + h, y - h, z), (x + h, y + h, z), (x - h, y + h, z)], [(0, 1, 2, 3)])
+    # superficie continua: vertici agli angoli delle celle, quota = media delle celle adiacenti della rampa
+    Zp = np.pad(np.where(sup, Zsup, 0.0), 1); Sp = np.pad(sup.astype(float), 1)
+    somma = Zp[:-1, :-1] + Zp[1:, :-1] + Zp[:-1, 1:] + Zp[1:, 1:]
+    conta = Sp[:-1, :-1] + Sp[1:, :-1] + Sp[:-1, 1:] + Sp[1:, 1:]
+    Zc = gaussian_filter(np.where(conta > 0, somma / np.maximum(conta, 1), 0.0), 0.7) / np.maximum(gaussian_filter((conta > 0).astype(float), 0.7), 1e-6)
+    h = ter.passo / 2; idx = {}; V = []; F = []
+    def vert(jc, ic):
+        if (jc, ic) not in idx:
+            idx[(jc, ic)] = len(V)
+            V.append((ter.xs[0] - h + ic * ter.passo, ter.ys[0] - h + jc * ter.passo, float(Zc[jc, ic]) + 0.03))
+        return idx[(jc, ic)]
+    for j, i in zip(*np.where(sup)):
+        F.append((vert(j, i), vert(j, i + 1), vert(j + 1, i + 1), vert(j + 1, i)))
+    M.faces("strada", V, F)
+    Zcella = (Zc[:-1, :-1] + Zc[1:, :-1] + Zc[:-1, 1:] + Zc[1:, 1:]) / 4
+    ter.Z = np.where(sup, np.minimum(ter.Z, Zcella - 0.3), ter.Z)                          # roccia sotto il lastricato
     for nome in ("muro_nord_rampa", "limite_sud_rampa"):
         pts = L[nome]
         for k in range(len(pts) - 1):

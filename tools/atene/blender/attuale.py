@@ -227,7 +227,8 @@ if __name__ == "__main__":
     if a.epoca == "330":
         mostra([drone, imp], False); mostra(mons + [terr], True)
         for nome, loc, tgt, lens, orto in viste[2:] + [("attuale_ingresso_vicina", (-218, -33, 165), (-148, 12, 136), 38, None),
-                                                       ("attuale_spianata", (-150, -150, 230), (-20, 25, 150), 35, None)]:
+                                                       ("attuale_spianata", (-150, -150, 230), (-20, 25, 150), 35, None),
+                                                       ("attuale_svolta", (-330, -150, 205), (-200, -15, 125), 35, None)]:
             render(a.out, nome.replace("attuale", "a330"), loc, tgt, lens or 35, orto)
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(a.out, "acropoli_330.blend"))
         sys.exit(0)
