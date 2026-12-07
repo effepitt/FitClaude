@@ -607,7 +607,10 @@ class Ponte:
                 return
             parts = line.split()
             self.comando(parts[0], parts[1] if len(parts) > 1 else None, "tastiera")
-        loop.add_reader(sys.stdin, leggi)
+        try:
+            loop.add_reader(sys.stdin, leggi)
+        except (PermissionError, OSError, ValueError):
+            self.log("(tastiera non disponibile: comandi solo da Unreal)")
 
     async def run(self):
         bleak = need_bleak()
