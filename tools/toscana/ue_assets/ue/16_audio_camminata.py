@@ -13,7 +13,15 @@ AspettoCompagni (enum E_AspettoCompagni, nei Details dell'attore BP_Camminata, c
   con A_Camminata_MH (camminata senza bastone).
 Le variabili interne Umani e Pellegrini si ricavano dall'enum all'inizio del BeginPlay (funzione AggiornaAspetto).
 Tapis-roulant (UsaTapis, falso di default): ricevitore e client OSC, vedi tapis_osc.py; con UsaTapis il BeginPlay
-chiama AvviaTapis e la velocità (SpeedKmh) segue quella del tapis."""
+chiama AvviaTapis e la velocità (SpeedKmh) segue quella del tapis.
+Dati del tapis a schermo (DatiTapis, TextRender agganciato alla camera, in basso a sinistra): velocità, pendenza,
+km del percorso e tempo di cammino; visibile solo con UsaTapis e MostraDati (vero di default), aggiornato ogni 0,5 s.
+Ritmo dei compagni: la velocità di riproduzione di A_Camminata (4 passi in 1,5 s, cioè 160 passi/min a ritmo 1)
+segue la cadenza di una persona vera, circa 58 + 11,5 passi/min per km/h (92 a 3 km/h, 104 a 4, 116 a 5, 127 a 6);
+sotto 1 km/h scende a zero. Con UsaTapis la velocità ricevuta (VelocitaTapis) si segue nel Tick: in salita fino a 4 km/h
+al secondo, in discesa al massimo RallentamentoTapis km/h al secondo (0,65 di default), così allo STOP percorso e
+compagni rallentano come il nastro invece di fermarsi di colpo. RitmoNaturale (0..1, nei Details) sfuma tra il vecchio ritmo (0: piedi senza
+scivolamento ma passi lenti) e la cadenza reale (1, predefinito: a 4 km/h i piedi scivolano un po' all'indietro). Prima era proporzionale ai km/h (ritmo 1 a 10,8 km/h): a 4 km/h sembravano al rallentatore."""
 import sys; sys.path.insert(0, '/Users/main/fitclaude-toscana/tools/toscana/ue_assets/ue')
 import importlib, bp_common; importlib.reload(bp_common); from bp_common import *
 import tapis_osc; importlib.reload(tapis_osc)
@@ -90,6 +98,60 @@ for comp in ['UmanoManny', 'UmanoQuinn']:
         c.set_editor_property('relative_rotation', t.rotation.rotator())
         c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
         c.set_editor_property('generate_overlap_events', False)
+# dati del tapis a schermo: testo agganciato alla camera (campo visivo 80°: a 1 m la mezza larghezza è ~84 cm)
+# Materiale M_TestoHUD: non illuminato, traslucido, senza test di profondità né nebbia, luminosità alzata
+# (l'esposizione automatica scurisce il testo bianco nelle scene chiare); il font predefinito è a campo di distanza.
+MEL = unreal.MaterialEditingLibrary
+_font = unreal.load_asset('/Engine/EngineFonts/RobotoDistanceField')
+_mp = '/Game/Toscana/Blueprint/M_TestoHUD'
+if EAL.does_asset_exist(_mp):
+    mt = unreal.load_asset(_mp); MEL.delete_all_material_expressions(mt)
+else:
+    mt = unreal.AssetToolsHelpers.get_asset_tools().create_asset('M_TestoHUD', '/Game/Toscana/Blueprint', unreal.Material, unreal.MaterialFactoryNew())
+mt.set_editor_property('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT)
+mt.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_UNLIT)
+mt.set_editor_property('two_sided', True)
+mt.set_editor_property('disable_depth_test', True)
+mt.set_editor_property('use_translucency_vertex_fog', False)
+_fs = MEL.create_material_expression(mt, unreal.MaterialExpressionFontSampleParameter, -600, 0)
+_fs.set_editor_property('parameter_name', 'Font'); _fs.set_editor_property('font', _font); _fs.set_editor_property('font_texture_page', 0)
+_vc = MEL.create_material_expression(mt, unreal.MaterialExpressionVertexColor, -600, -200)
+_lum = MEL.create_material_expression(mt, unreal.MaterialExpressionScalarParameter, -600, -320)
+_lum.set_editor_property('parameter_name', 'Luminosita'); _lum.set_editor_property('default_value', 3.0)
+_mul = MEL.create_material_expression(mt, unreal.MaterialExpressionMultiply, -300, -250)
+MEL.connect_material_expressions(_vc, '', _mul, 'A'); MEL.connect_material_expressions(_lum, '', _mul, 'B')
+MEL.connect_material_property(_mul, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+# bordo del glifo: alfa del campo di distanza 0,45..0,55 -> opacità 0..1, per l'alfa del colore del vertice
+_sm = MEL.create_material_expression(mt, unreal.MaterialExpressionSmoothStep, -300, 50)
+_sm.set_editor_property('const_min', 0.45); _sm.set_editor_property('const_max', 0.55)
+MEL.connect_material_expressions(_fs, 'A', _sm, 'Value')
+_op = MEL.create_material_expression(mt, unreal.MaterialExpressionMultiply, -100, 50)
+MEL.connect_material_expressions(_sm, '', _op, 'A'); MEL.connect_material_expressions(_vc, 'A', _op, 'B')
+MEL.connect_material_property(_op, '', unreal.MaterialProperty.MP_OPACITY)
+MEL.recompile_material(mt); EAL.save_loaded_asset(mt)
+# due testi: ombra scura appena dietro e spostata in basso a destra, poi il testo chiaro (leggibile su cielo e terreno)
+for nome, dl, col, prio in [('DatiTapisOmbra', unreal.Vector(100.3, -77.75, -40.25), unreal.Color(r=0, g=0, b=0, a=170), 0),
+                            ('DatiTapis', unreal.Vector(100.0, -78.0, -40.0), unreal.Color(r=255, g=250, b=235, a=255), 1)]:
+    hud = add_comp(bp, unreal.TextRenderComponent, nome, 'Camera')
+    hud.set_editor_property('relative_location', dl)
+    hud.set_editor_property('relative_rotation', unreal.Rotator(0.0, 0.0, 180.0))   # roll, pitch, yaw: il testo guarda la camera
+    hud.set_editor_property('world_size', 6.3)
+    hud.set_editor_property('font', _font)
+    hud.set_editor_property('text_material', mt)
+    hud.set_editor_property('horizontal_alignment', unreal.HorizTextAligment.EHTA_LEFT)
+    hud.set_editor_property('vertical_alignment', unreal.VerticalTextAligment.EVRTA_TEXT_BOTTOM)
+    hud.set_editor_property('text_render_color', col)
+    hud.set_editor_property('translucency_sort_priority', prio)
+    hud.set_editor_property('text', '')
+    hud.set_editor_property('cast_shadow', False)
+    hud.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    hud.set_editor_property('visible', False)
+ensure_var(bp, 'MostraDati', 'bool')
+ensure_var(bp, 'RitmoNaturale', 'float')
+ensure_var(bp, 'RallentamentoTapis', 'float')
+for n in ['TempoCammino', 'ProssimoHUD']:
+    ensure_var(bp, n, 'float')
+    unreal.BlueprintEditorLibrary.set_blueprint_variable_instance_editable(bp, n, False)
 # attenuazione dei passi dei compagni
 AT_ = unreal.AssetToolsHelpers.get_asset_tools()
 if not EAL.does_asset_exist(f'{A}/ATT_passi'):
@@ -100,13 +162,16 @@ if not EAL.does_asset_exist(f'{A}/ATT_passi'):
 if 'Passi' not in [str(v) for v in BT.list_variables(bp)]:
     BT.add_object_variable(bp, 'Passi', unreal.SoundBase.static_class(), container_type=ContainerType.ARRAY)
 unreal.BlueprintEditorLibrary.compile_blueprint(bp)
-for n in ['VolumeGenerale', 'VolumeSottofondo', 'VolumePassi', 'RitardoPassi', 'AspettoCompagni',
+for n in ['VolumeGenerale', 'VolumeSottofondo', 'VolumePassi', 'RitardoPassi', 'AspettoCompagni', 'MostraDati', 'RitmoNaturale', 'RallentamentoTapis',
           'IntervalloCampaneMin', 'IntervalloCampaneMax', 'VolumeCampane', 'VolumeUccelli']:
     unreal.BlueprintEditorLibrary.set_blueprint_variable_instance_editable(bp, n, True)
 cdo = unreal.get_default_object(unreal.BlueprintEditorLibrary.generated_class(bp))
 cdo.set_editor_property('VolumeGenerale', 1.0)
 cdo.set_editor_property('VolumeSottofondo', 1.0)
 cdo.set_editor_property('VolumePassi', 0.5)
+cdo.set_editor_property('MostraDati', True)
+cdo.set_editor_property('RallentamentoTapis', 0.65)   # km/h al secondo allo STOP: il C80 da 5 km/h si ferma in ~7-8 s (prova del 7/12)
+cdo.set_editor_property('RitmoNaturale', 1.0)   # 1 = cadenza di una persona vera; 0 = vecchio ritmo senza scivolamento dei piedi
 cdo.set_editor_property('RitardoPassi', 0.0)
 cdo.set_editor_property('AspettoCompagni', type(cdo.get_editor_property('AspettoCompagni')).PELLEGRINI)   # Manichini, Pellegrini (predefinito), Greci
 cdo.set_editor_property('IntervalloCampaneMin', 180.0)   # secondi tra un suono di campane e il successivo
@@ -240,13 +305,40 @@ bastone = ''.join(f'''
       :NewRotation (Math|Rotator|MakeRotfromZX :Z dir{m} :X fw{m})
       :bSweep false :bTeleport true))''' for m in ['Manny', 'Quinn'])
 BPC = '"/Game/Toscana/Blueprint/BP_PercorsoToscana.BP_PercorsoToscana_C"'
+def _cat(*xs):   # concatenazione di stringhe con Append annidati
+    return xs[0] if len(xs) == 1 else f'(Utilities|String|Append :A {xs[0]} :B {_cat(*xs[1:])})'
+def _num(x, dec, intmin=1):
+    return (f'(Utilities|String|ToString(Text) (Utilities|Text|ToText(Float) :Value {x} :bUseGrouping false '
+            f':MinimumIntegralDigits {intmin} :MinimumFractionalDigits {dec} :MaximumFractionalDigits {dec}))')
+def _int(x, intmin=1):
+    return f'(Utilities|String|ToString(Text) (Utilities|Text|ToText(Integer) :Value {x} :bUseGrouping false :MinimumIntegralDigits {intmin}))'
+# dati del tapis a schermo, ogni 0,5 s: "4.2 km/h   1 %   km 6.61   12:05" (tempo di cammino, conta solo sopra 0,1 km/h)
+hud_testo = _cat(_num('v', 1), '"  km/h     "', _num('(Variables|Default|GetPendenzaTapis)', 0), '" %     km "',
+                 _num('(/ (Variables|Default|GetDistanza) 100000.0)', 2), '"     "',
+                 _int('(Math|Float|Floor (/ tc 60.0))'), '":"', _int('(Math|Float|Floor (Math|Float|%(Float) tc 60.0))', 2))
+hud = f'''
+  (if (> v 0.1)
+    (Variables|Default|SetTempoCammino (+ (Variables|Default|GetTempoCammino) DeltaSeconds)))
+  (if (Variables|Default|GetUsaTapis)
+    (if (> (Utilities|Time|GetGameTimeinSeconds) (Variables|Default|GetProssimoHUD))
+      (Variables|Default|SetProssimoHUD (+ (Utilities|Time|GetGameTimeinSeconds) 0.5))
+      (bind tc (Variables|Default|GetTempoCammino))
+      (bind tx (Utilities|Text|ToText(String) {hud_testo}))
+      (Rendering|Components|TextRender|SetText :self (Variables|Default|GetDatiTapis) :Value tx)
+      (Rendering|Components|TextRender|SetText :self (Variables|Default|GetDatiTapisOmbra) :Value tx)))'''
 dsl = f'''
 (event EventBeginPlay
   (bind asp (Math|Conversions|ToInteger(Byte) (Variables|Default|GetAspettoCompagni)))   ; Manichini 0, Pellegrini 1, Greci 2
   (Variables|Default|SetUmani (!= asp 0))
   (Variables|Default|SetPellegrini (== asp 1))
+  (Variables|Default|SetTempoCammino 0.0)
+  (Variables|Default|SetVelocitaTapis (Variables|Default|GetSpeedKmh))
   (if (Variables|Default|GetUsaTapis)
     (CallFunction|AvviaTapis))
+  (if (Variables|Default|GetUsaTapis)
+    (if (Variables|Default|GetMostraDati)
+      (Rendering|SetVisibility :self (Variables|Default|GetDatiTapis) :bNewVisibility true :bPropagateToChildren false)
+      (Rendering|SetVisibility :self (Variables|Default|GetDatiTapisOmbra) :bNewVisibility true :bPropagateToChildren false)))
   (Audio|SetSoundMixClassOverride :InSoundMixModifier {MIX} :InSoundClass {CLS} :Volume (Variables|Default|GetVolumeGenerale) :Pitch 1.0 :FadeInTime 0.0 :bApplyToChildren true)
   (Audio|PushSoundMixModifier :InSoundMixModifier {MIX}){fade}
   (Components|Animation|SetPosition :self (Variables|Default|GetQuinn) :InPos 0.375 :bFireNotifies false)
@@ -261,6 +353,12 @@ dsl = f'''
       (Development|PrintString "BP_Camminata: percorso non trovato"))))
 
 (event EventTick (DeltaSeconds)
+  (if (Variables|Default|GetUsaTapis)   ; velocità del tapis con rallentamento graduale (e salita un po' smussata)
+    (bind vt (Variables|Default|GetVelocitaTapis))
+    (bind vc (Variables|Default|GetSpeedKmh))
+    (bind giu (- vc (* (Variables|Default|GetRallentamentoTapis) DeltaSeconds)))
+    (bind su (+ vc (* 4.0 DeltaSeconds)))
+    (Variables|Default|SetSpeedKmh (select (< vt vc) (select (> giu vt) giu vt) (select (< su vt) su vt))))
   (bind sp (Variables|Default|GetPercorso))
   (bind v (Variables|Default|GetSpeedKmh))
   (bind d (Math|Float|%(Float) (+ (Variables|Default|GetDistanza) (* DeltaSeconds (* v 27.777778))) (Variables|Default|GetLunghezza)))
@@ -285,7 +383,8 @@ dsl = f'''
   (Transformation|SetWorldLocationAndRotation :self (Variables|Default|GetQuinn)
     :NewLocation (- lq (* rq 300.0))
     :NewRotation (Math|Rotator|MakeRotator :Roll 0.0 :Pitch 0.0 :Yaw (- (.yaw yq) 90.0)))
-  (bind r (/ v 10.8))
+  (bind r (Math|Float|Lerp :A (/ v 10.8) :B (/ (+ (* 58.0 (Math|Float|Clamp(Float) :Value v :Min 0.0 :Max 1.0)) (* 11.5 v)) 160.0)
+    :Alpha (Variables|Default|GetRitmoNaturale))){hud}
   (Components|Animation|SetPlayRate :self (Variables|Default|GetManny) :Rate r)
   (Components|Animation|SetPlayRate :self (Variables|Default|GetQuinn) :Rate r){sync}{bastone}
   (Variables|Default|SetFasePasso (Math|Float|%(Float) (+ (Variables|Default|GetFasePasso) (* DeltaSeconds r)) 1.5))

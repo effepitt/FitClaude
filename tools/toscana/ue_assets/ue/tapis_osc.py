@@ -6,7 +6,8 @@ Variabili di BP_Camminata (nei Details dell'attore):
   il plugin OSC si lega invece all'indirizzo di rete del Mac e i pacchetti inviati a 127.0.0.1 non arrivano;
 - IPPonte/PortaComandi (127.0.0.1:8001): dove Unreal manda i comandi;
 - PendenzaTapis: ultima pendenza ricevuta (%).
-Messaggi ricevuti (float): /fitclaude/tapis/velocita -> SpeedKmh, /fitclaude/tapis/pendenza -> PendenzaTapis;
+Messaggi ricevuti (float): /fitclaude/tapis/velocita -> VelocitaTapis (SpeedKmh la segue nel Tick di BP_Camminata,
+scendendo al massimo di RallentamentoTapis km/h al secondo: allo STOP la console passa subito a 0 ma il nastro rallenta), /fitclaude/tapis/pendenza -> PendenzaTapis;
 gli altri indirizzi (distanza, tempo, battito, ...) per ora si ignorano.
 Comandi: funzione ComandoTapis(Nome, Valore) -> /fitclaude/comando/<Nome> Valore (es. velocita 5, pendenza 2, stop 0).
 Funzioni generate: AvviaTapis (chiamata dal BeginPlay se UsaTapis), RiceviOSC (legata a OnOscMessageReceived), ComandoTapis.
@@ -35,14 +36,14 @@ def _funzione(bp, nome, parametri):
 
 
 def prepara(bp, ensure_var):
-    for n, t in [('UsaTapis', 'bool'), ('PendenzaTapis', 'float'), ('IPAscolto', 'string'), ('PortaAscolto', 'int'),
+    for n, t in [('UsaTapis', 'bool'), ('PendenzaTapis', 'float'), ('VelocitaTapis', 'float'), ('IPAscolto', 'string'), ('PortaAscolto', 'int'),
                  ('IPPonte', 'string'), ('PortaComandi', 'int')]:
         ensure_var(bp, n, t)
     ensure_var(bp, 'ServerOSC', None, obj_class=unreal.OSCServer)
     ensure_var(bp, 'ClientOSC', None, obj_class=unreal.OSCClient)
     if 'MsgOSC' not in [str(v) for v in BEL.list_member_variable_names(bp)]:
         BT.add_struct_variable(bp, 'MsgOSC', unreal.OSCMessage.static_struct())
-    for n in ['ServerOSC', 'ClientOSC', 'MsgOSC']:
+    for n in ['ServerOSC', 'ClientOSC', 'MsgOSC', 'VelocitaTapis']:
         BEL.set_blueprint_variable_instance_editable(bp, n, False)
 
     g = _funzione(bp, 'RiceviOSC', [('Message', unreal.OSCMessage.static_struct()), ('IPAddress', 'string'), ('Port', 'int')])
@@ -51,7 +52,7 @@ def prepara(bp, ensure_var):
   (bind a (Audio|OSC|ConvertOSCAddressToString (Audio|OSC|GetOSCMessageAddress Message)))
   (bind (v ok) (Audio|OSC|GetOSCMessageFloatAtIndex :Message Message :Index 0))
   (if (Utilities|String|EqualExactly(String) :A a :B "/fitclaude/tapis/velocita")
-    (Variables|Default|SetSpeedKmh v))
+    (Variables|Default|SetVelocitaTapis v))
   (if (Utilities|String|EqualExactly(String) :A a :B "/fitclaude/tapis/pendenza")
     (Variables|Default|SetPendenzaTapis v)))''')
 
