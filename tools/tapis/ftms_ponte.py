@@ -473,6 +473,7 @@ class Ponte:
         self.trx_buf = TrxBuffer()
         self.trx_ricevuti = 0
         self.trx_confermato = False
+        self.trx_in_frenata = False
         self.trx_stato = None
 
     # dati in arrivo -------------------------------------------------------
@@ -509,8 +510,14 @@ class Ponte:
                 nome = {0: "fermo", 2: "in moto", 3: "in pausa"}.get(st, f"stato {st}")
                 self.log(f"\n[tapis] {nome} (fase {wu})")
                 self.unreal.send_text("evento", nome)
-            if not (st == 2 and wu == 3):
-                # a nastro fermo la console riporta la velocità minima impostata (1,0 km/h)
+            v = d["velocita"]
+            if st == 2 and wu == 3:
+                self.trx_in_frenata = True          # in moto: velocità vera
+            elif self.trx_in_frenata and v > 1.0 and v <= self.stato.get("velocita", 0) + 0.05:
+                pass                                # dopo STOP il nastro rallenta: inoltra la velocità reale
+            else:
+                # fermo o conto alla rovescia: la console riporta la velocità minima (1,0 km/h)
+                self.trx_in_frenata = False
                 d["velocita"] = 0.0
             if not d.get("battito"):
                 d.pop("battito", None)
