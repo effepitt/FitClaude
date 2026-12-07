@@ -509,6 +509,9 @@ class Ponte:
                 nome = {0: "fermo", 2: "in moto", 3: "in pausa"}.get(st, f"stato {st}")
                 self.log(f"\n[tapis] {nome} (fase {wu})")
                 self.unreal.send_text("evento", nome)
+            if not (st == 2 and wu == 3):
+                # a nastro fermo la console riporta la velocità minima impostata (1,0 km/h)
+                d["velocita"] = 0.0
             if not d.get("battito"):
                 d.pop("battito", None)
             self.on_data_dict(d)
