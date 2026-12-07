@@ -36,6 +36,18 @@ Al primo avvio macOS chiede il permesso Bluetooth per il Terminale: concedilo
 Limiti di sicurezza: `--max-velocita 8` e `--max-pendenza 6` (predefiniti). La chiave magnetica
 del tapis resta lo stop d'emergenza.
 
+## Toorx Mirage C80: protocollo proprietario
+
+Il modulo del C80 (TOORX0545, ChangYow SI3006, firmware 05) annuncia FTMS ma, una volta
+collegato, espone solo il canale proprietario 0xFFF0 (FFF1 dati, FFF2 comandi). `ponte` se ne
+accorge da solo e usa quel protocollo, ricavato dal codice aperto di QZ (qdomyos-zwift):
+- sequenza di avvio, poi un'interrogazione ogni 200 ms; prova le varianti 0x01 e 0x23;
+- legge velocità, pendenza, distanza, tempo, calorie e battito;
+- comanda la **pendenza** (livelli interi) e l'**avvio** del nastro;
+- **velocità e stop non hanno un comando noto**: si usano la console e la chiave magnetica.
+
+`registra` ascolta FFF1 senza scrivere niente, per vedere se il modulo trasmette da solo.
+
 ## Messaggi OSC
 
 Dal ponte a Unreal (porta 8000), tutti float:

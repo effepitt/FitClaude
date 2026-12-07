@@ -8,7 +8,8 @@ pendenza dalla tastiera del Mac o da Unreal (OSC) e li inoltra al Control Point 
 Comandi:
   python3 ftms_ponte.py scansiona            # elenca i dispositivi Bluetooth vicini
   python3 ftms_ponte.py ispeziona [NOME|ID]  # servizi e caratteristiche, salva un registro
-  python3 ftms_ponte.py ponte [NOME|ID]      # collega tapis e Unreal
+  python3 ftms_ponte.py registra [NOME|ID]   # solo ascolto (Toorx FFF1 o FTMS), nessun comando
+  python3 ftms_ponte.py ponte [NOME|ID]      # collega tapis e Unreal (FTMS o protocollo Toorx)
   python3 ftms_ponte.py simula               # niente tapis: dati finti verso Unreal
 
 Dipendenza: pip3 install bleak   (solo per scansiona/ispeziona/ponte)
@@ -156,6 +157,85 @@ def cmd_speed(kmh):
 
 def cmd_incline(pct):
     return bytes([0x03]) + struct.pack("<h", int(round(pct * 10)))
+
+
+
+# --------------------------------------------------------------------------- Toorx (ChangYow)
+# Protocollo proprietario dei moduli TRX APP GATE (ChangYow SI3006): servizio 0xFFF0,
+# FFF1 = notifiche dati, FFF2 = comandi. Ricavato dal codice aperto di QZ (qdomyos-zwift,
+# trxappgateusbtreadmill.cpp). Pacchetto: F0 <cmd> <disp> D3 <dati…> <somma byte & 0xFF>.
+# I valori numerici sono "+1" (0 si scrive 0x01). Comando di velocità: non noto (QZ non lo ha).
+
+C_TRX_DATA = uuid16(0xFFF1)
+C_TRX_CMD = uuid16(0xFFF2)
+
+
+def trx_pkt(*body):
+    b = bytes([0xF0, *body])
+    return b + bytes([sum(b) & 0xFF])
+
+
+def trx_init(dev):
+    """Sequenza di avvio di QZ: dev 0x01 (moduli 2.0, predefinito) o 0x23 (opzione "Toorx 3.0")."""
+    seq = [trx_pkt(0xA0, 0x01, 0x01),
+           trx_pkt(0xA5, dev, 0xD3, 0x04),
+           trx_pkt(0xA0, dev, 0xD3),
+           trx_pkt(0xA1, dev, 0xD3),
+           trx_pkt(0xA0, dev, 0xD3) if dev == 0x01 else None,
+           trx_pkt(0xA3, dev, 0xD3, 0x01, 0x15, 0x01, 0x02, 0x51, 0x01, 0x51),
+           trx_pkt(0xA4, dev, 0xD3, *([0x01] * 11)),
+           trx_pkt(0xAF, dev, 0xD3, 0x02)]
+    return [x for x in seq if x]
+
+
+def trx_poll(dev):
+    return trx_pkt(0xA2, dev, 0xD3)
+
+
+def trx_incline(pct):
+    # QZ usa sempre il dispositivo 0x01 per la pendenza; livelli interi.
+    return trx_pkt(0xAC, 0x01, 0xD3, int(round(pct)) + 1, 0x64, 0x64)
+
+
+def trx_start(dev):
+    return trx_pkt(0xA5, dev, 0xD3, 0x02)
+
+
+def parse_trx(p: bytes) -> dict:
+    """Telemetria di 19 byte che inizia con F0 B2."""
+    if len(p) != 19 or p[0] != 0xF0 or p[1] != 0xB2:
+        return {}
+    m = lambda i: p[i] - 1
+    return {
+        "tempo": m(4) + m(5) * 60,
+        "distanza": (m(6) * 100 + m(7)) * 10,          # QZ: km con 2 decimali -> metri
+        "kcal": (m(8) << 8) | m(9),
+        "battito": m(10) * 100 + m(11),
+        "velocita": (m(12) * 100 + m(13)) / 10,
+        "pendenza": max(0, m(14)),
+        "pronto": p[16] == 0x04 and p[17] == 0x03,
+    }
+
+
+class TrxBuffer:
+    """Ricompone i pacchetti F0 B2 di 19 byte anche se arrivano spezzati."""
+
+    def __init__(self):
+        self.buf = b""
+
+    def feed(self, data: bytes):
+        self.buf += data
+        out = []
+        while True:
+            i = self.buf.find(b"\xf0\xb2")
+            if i < 0:
+                self.buf = self.buf[-1:] if self.buf.endswith(b"\xf0") else b""
+                return out
+            if len(self.buf) - i < 19:
+                self.buf = self.buf[i:]
+                return out
+            out.append(self.buf[i:i + 19])
+            self.buf = self.buf[i + 19:]
 
 
 # --------------------------------------------------------------------------- OSC minimale
@@ -325,6 +405,26 @@ async def ispeziona(args):
     log(f"Registro salvato in {log.path}  (mandalo a Claude)")
 
 
+async def registra(args):
+    """Solo ascolto di FFF1 (Toorx) senza scrivere niente: utile per capire se il modulo parla da solo."""
+    bleak = need_bleak()
+    log = Registro("registra")
+    dev = await trova(bleak, args.dispositivo, log)
+    async with bleak.BleakClient(dev) as c:
+        nomi = {ch.uuid for s in c.services for ch in s.characteristics}
+        target = C_TRX_DATA if C_TRX_DATA in nomi else C_TREADMILL
+        log(f"Ascolto {short_name(target)} per {args.secondi:.0f} s, senza inviare comandi…")
+        buf = TrxBuffer()
+
+        def cb(_, d):
+            d = bytes(d)
+            dec = [parse_trx(p) for p in buf.feed(d)] if target == C_TRX_DATA else [parse_treadmill_data(d)]
+            log(f"   {d.hex(' ')}  {dec if dec else ''}")
+        await c.start_notify(target, cb)
+        await asyncio.sleep(args.secondi)
+    log(f"Registro salvato in {log.path}  (mandalo a Claude)")
+
+
 class Ponte:
     def __init__(self, args, log):
         self.args, self.log = args, log
@@ -335,10 +435,38 @@ class Ponte:
         self.target_v = None
         self.unreal = Unreal(args.host, args.porta_unreal, args.porta_comandi, self.comando)
         self.ultimo_print = 0
+        self.toorx = False
+        self.trx_dev = 0x23 if args.toorx30 else 0x01
+        self.trx_buf = TrxBuffer()
+        self.trx_ricevuti = 0
+        self.trx_pronto_avvisato = False
 
     # dati in arrivo -------------------------------------------------------
     def on_data(self, _, data):
         d = parse_treadmill_data(bytes(data))
+        self.stato.update(d)
+        self.unreal.send(d)
+        if time.monotonic() - self.ultimo_print > 1:
+            self.ultimo_print = time.monotonic()
+            s = self.stato
+            print(f"\r{s.get('velocita', 0):5.1f} km/h  {s.get('pendenza', 0):4.1f} %  "
+                  f"{s.get('distanza', 0):6.0f} m  {s.get('tempo', 0):5.0f} s  "
+                  f"♥ {s.get('battito', '-')}   > ", end="", flush=True)
+
+    def on_trx(self, _, data):
+        for p in self.trx_buf.feed(bytes(data)):
+            d = parse_trx(p)
+            if not d:
+                continue
+            self.trx_ricevuti += 1
+            if d.pop("pronto") and not self.trx_pronto_avvisato:
+                self.trx_pronto_avvisato = True
+                self.log("\n[tapis] pronto a partire: avvia dalla console oppure scrivi 'a'")
+            if not d.get("battito"):
+                d.pop("battito", None)
+            self.on_data_dict(d)
+
+    def on_data_dict(self, d):
         self.stato.update(d)
         self.unreal.send(d)
         if time.monotonic() - self.ultimo_print > 1:
@@ -373,6 +501,8 @@ class Ponte:
 
     # comandi -------------------------------------------------------------
     def comando(self, nome, valore, origine):
+        if self.toorx:
+            return self.comando_trx(nome, valore, origine)
         a = self.args
         try:
             if nome in ("velocita", "v"):
@@ -395,6 +525,59 @@ class Ponte:
                 self.log(f"\nComando sconosciuto: {nome}")
         except (TypeError, ValueError):
             self.log(f"\nValore non valido per {nome}: {valore}")
+
+    def comando_trx(self, nome, valore, origine):
+        try:
+            if nome in ("pendenza", "p"):
+                p = max(0, min(int(round(float(valore))), int(self.args.max_pendenza)))
+                self.invia_trx(trx_incline(p), f"pendenza {p} %", origine)
+            elif nome in ("avvia", "a"):
+                self.invia_trx(trx_start(self.trx_dev), "avvio nastro", origine)
+            elif nome in ("velocita", "v", "+", "-"):
+                self.log(f"\n[{origine}] velocità: questo modulo Toorx non ha un comando di velocità noto. "
+                         "Cambiala dalla console.")
+                self.unreal.send_text("risposta", "velocita:comando non supportato")
+            elif nome in ("stop", "s", "pausa"):
+                self.log(f"\n[{origine}] stop: usa STOP sulla console o la chiave magnetica "
+                         "(nessun comando di stop noto per questo modulo).")
+                self.unreal.send_text("risposta", "stop:comando non supportato")
+            else:
+                self.log(f"\nComando sconosciuto: {nome}")
+        except (TypeError, ValueError):
+            self.log(f"\nValore non valido per {nome}: {valore}")
+
+    def invia_trx(self, payload, descr, origine):
+        self.log(f"\n[{origine}] -> {descr}  ({payload.hex(' ')})")
+        if self.client is not None:
+            asyncio.get_running_loop().create_task(self.client.write_gatt_char(C_TRX_CMD, payload, response=True))
+
+    async def avvia_trx(self, c):
+        """Collega il protocollo Toorx: sequenza di avvio, poi interrogazione ogni 200 ms."""
+        self.toorx = True
+        await c.start_notify(C_TRX_DATA, self.on_trx)
+        devs = [self.trx_dev] if self.args.toorx30 else [0x01, 0x23]
+        for dev in devs:
+            self.trx_dev = dev
+            self.log(f"Protocollo Toorx (FFF0), variante 0x{dev:02X}: invio la sequenza di avvio…")
+            for pkt in trx_init(dev):
+                await c.write_gatt_char(C_TRX_CMD, pkt, response=True)
+                await asyncio.sleep(0.15)
+            t0 = time.monotonic()
+            while time.monotonic() - t0 < 4:
+                await c.write_gatt_char(C_TRX_CMD, trx_poll(dev), response=True)
+                await asyncio.sleep(0.2)
+                if self.trx_ricevuti:
+                    self.log(f"Dati Toorx ricevuti (variante 0x{dev:02X}).")
+                    return
+        self.log("Nessun dato dal protocollo Toorx. Manda il registro a Claude.")
+
+    async def poll_trx(self, c):
+        while c.is_connected:
+            try:
+                await c.write_gatt_char(C_TRX_CMD, trx_poll(self.trx_dev), response=True)
+            except Exception as e:
+                self.log(f"\nInterrogazione fallita: {e}")
+            await asyncio.sleep(0.2)
 
     def invia(self, payload, descr, origine):
         self.log(f"\n[{origine}] -> {descr}")
@@ -435,8 +618,13 @@ class Ponte:
         async with bleak.BleakClient(dev, disconnected_callback=lambda _: self.log("\nTapis disconnesso.")) as c:
             self.client = c
             nomi = {ch.uuid for s in c.services for ch in s.characteristics}
-            if C_TREADMILL not in nomi:
-                sys.exit("Il dispositivo non ha Treadmill Data (0x2ACD). Usa 'ispeziona' e manda il registro.")
+            if C_TREADMILL not in nomi or self.args.toorx:
+                if C_TRX_DATA in nomi and C_TRX_CMD in nomi:
+                    self.unreal.send_text("connesso", dev.name or dev.address)
+                    await self.avvia_trx(c)
+                    await self.poll_trx(c)
+                    return
+                sys.exit("Il dispositivo non ha né FTMS né il canale Toorx FFF0. Usa 'ispeziona' e manda il registro.")
             await c.start_notify(C_TREADMILL, self.on_data)
             for uuid, cb in ((C_CONTROL, self.on_control), (C_STATUS, self.on_status), (C_HR, self.on_hr)):
                 if uuid in nomi:
@@ -516,7 +704,7 @@ def _encode(s):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("modo", choices=["scansiona", "ispeziona", "ponte", "simula"])
+    ap.add_argument("modo", choices=["scansiona", "ispeziona", "registra", "ponte", "simula"])
     ap.add_argument("dispositivo", nargs="?", help="nome (anche parziale) o ID del tapis")
     ap.add_argument("--secondi", type=float, default=10)
     ap.add_argument("--host", default="127.0.0.1", help="computer con Unreal")
@@ -524,9 +712,11 @@ def main():
     ap.add_argument("--porta-comandi", type=int, default=8001, help="porta OSC per i comandi da Unreal")
     ap.add_argument("--max-velocita", type=float, default=8.0)
     ap.add_argument("--max-pendenza", type=float, default=6.0)
+    ap.add_argument("--toorx", action="store_true", help="usa il protocollo Toorx FFF0 anche se c'è FTMS")
+    ap.add_argument("--toorx30", action="store_true", help="forza la variante 0x23 del protocollo Toorx")
     args = ap.parse_args()
     try:
-        asyncio.run({"scansiona": scansiona, "ispeziona": ispeziona, "ponte": ponte, "simula": simula}[args.modo](args))
+        asyncio.run({"scansiona": scansiona, "ispeziona": ispeziona, "registra": registra, "ponte": ponte, "simula": simula}[args.modo](args))
     except (KeyboardInterrupt, asyncio.CancelledError):
         print("\nFine.")
 
