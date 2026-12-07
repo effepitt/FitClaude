@@ -165,6 +165,11 @@ def cmd_incline(pct):
 # FFF1 = notifiche dati, FFF2 = comandi. Ricavato dal codice aperto di QZ (qdomyos-zwift,
 # trxappgateusbtreadmill.cpp). Pacchetto: F0 <cmd> <disp> D3 <dati…> <somma byte & 0xFF>.
 # I valori numerici sono "+1" (0 si scrive 0x01). Comando di velocità: non noto (QZ non lo ha).
+# Verificato anche con github.com/d-lebed/ha-iconsole docs/PROTOCOL.md (revisione D2):
+# - scritture su FFF2 SENZA risposta (con risposta vengono ignorate);
+# - il seriale DIS 0x2A25 "CC.MM" dà client e meter (sul filo +1): "22.D2" -> 0x23 0xD3;
+# - F0 BF .. 03 = tastiera bloccata: rimandare A3 + A4 + AF(02);
+# - stop: A5 stato 2, poi stato 3 due volte, poi disconnessione.
 
 C_TRX_DATA = uuid16(0xFFF1)
 C_TRX_CMD = uuid16(0xFFF2)
@@ -192,13 +197,33 @@ def trx_poll(dev):
     return trx_pkt(0xA2, dev, 0xD3)
 
 
-def trx_incline(pct):
-    # QZ usa sempre il dispositivo 0x01 per la pendenza; livelli interi.
-    return trx_pkt(0xAC, 0x01, 0xD3, int(round(pct)) + 1, 0x64, 0x64)
+def trx_incline(pct, dev=0x01):
+    # livelli interi
+    return trx_pkt(0xAC, dev, 0xD3, int(round(pct)) + 1, 0x64, 0x64)
+
+
+def trx_state(dev, raw):
+    """A5: 1 avvio, 2 stop, 3 reset, 4 pausa (sul filo +1)."""
+    return trx_pkt(0xA5, dev, 0xD3, raw + 1)
 
 
 def trx_start(dev):
-    return trx_pkt(0xA5, dev, 0xD3, 0x02)
+    return trx_state(dev, 1)
+
+
+def trx_unlock_seq(dev):
+    return [trx_pkt(0xA3, dev, 0xD3, 0x01, 0x15, 0x01, 0x02, 0x51, 0x01, 0x51),
+            trx_pkt(0xA4, dev, 0xD3, *([0x01] * 11)),
+            trx_pkt(0xAF, dev, 0xD3, 0x02)]
+
+
+def trx_dev_from_serial(serial: str):
+    """'22.D2' -> 0x23 (client sul filo). None se non leggibile."""
+    try:
+        cid, mid = serial.strip().split(".")
+        return (int(cid, 16) + 1) & 0xFF, (int(mid, 16) + 1) & 0xFF
+    except ValueError:
+        return None
 
 
 def parse_trx(p: bytes) -> dict:
@@ -209,11 +234,12 @@ def parse_trx(p: bytes) -> dict:
     return {
         "tempo": m(4) + m(5) * 60,
         "distanza": (m(6) * 100 + m(7)) * 10,          # QZ: km con 2 decimali -> metri
-        "kcal": (m(8) << 8) | m(9),
+        "kcal": m(8) * 100 + m(9),
         "battito": m(10) * 100 + m(11),
         "velocita": (m(12) * 100 + m(13)) / 10,
         "pendenza": max(0, m(14)),
-        "pronto": p[16] == 0x04 and p[17] == 0x03,
+        "stato_nastro": m(15),          # 0 fermo, 2 in moto/conto alla rovescia, 3 pausa
+        "riscaldamento": m(16),         # 1 conto alla rovescia, 3 in moto
     }
 
 
@@ -439,7 +465,8 @@ class Ponte:
         self.trx_dev = 0x23 if args.toorx30 else 0x01
         self.trx_buf = TrxBuffer()
         self.trx_ricevuti = 0
-        self.trx_pronto_avvisato = False
+        self.trx_confermato = False
+        self.trx_stato = None
 
     # dati in arrivo -------------------------------------------------------
     def on_data(self, _, data):
@@ -454,14 +481,30 @@ class Ponte:
                   f"♥ {s.get('battito', '-')}   > ", end="", flush=True)
 
     def on_trx(self, _, data):
-        for p in self.trx_buf.feed(bytes(data)):
+        b = bytes(data)
+        self.trx_grezzi = getattr(self, "trx_grezzi", 0) + 1
+        if self.trx_grezzi <= 20:
+            self.log(f"\n[FFF1 #{self.trx_grezzi}] {b.hex(' ')}")
+        if len(b) >= 6 and b[0] == 0xF0 and b[1] == 0xBF and b[4] == 0x03:
+            self.log("\n[tapis] tastiera bloccata dalla console: la sblocco")
+            self.scrivi_trx(trx_unlock_seq(self.trx_dev), "sblocco tastiera")
+        for p in self.trx_buf.feed(b):
             d = parse_trx(p)
             if not d:
                 continue
             self.trx_ricevuti += 1
-            if d.pop("pronto") and not self.trx_pronto_avvisato:
-                self.trx_pronto_avvisato = True
-                self.log("\n[tapis] pronto a partire: avvia dalla console oppure scrivi 'a'")
+            st, wu = d.pop("stato_nastro"), d.pop("riscaldamento")
+            if (st, wu) != self.trx_stato:
+                self.trx_stato = (st, wu)
+                nome = {0: "fermo", 2: "in moto", 3: "in pausa"}.get(st, f"stato {st}")
+                self.log(f"\n[tapis] {nome} (fase {wu})")
+                self.unreal.send_text("evento", nome)
+            if st == 2 and wu == 3 and not self.trx_confermato:
+                # partito dalla console: conferma l'avvio, come fanno QZ e ha-iconsole
+                self.trx_confermato = True
+                self.scrivi_trx([trx_start(self.trx_dev)], "conferma avvio")
+            if st == 0:
+                self.trx_confermato = False
             if not d.get("battito"):
                 d.pop("battito", None)
             self.on_data_dict(d)
@@ -530,17 +573,18 @@ class Ponte:
         try:
             if nome in ("pendenza", "p"):
                 p = max(0, min(int(round(float(valore))), int(self.args.max_pendenza)))
-                self.invia_trx(trx_incline(p), f"pendenza {p} %", origine)
+                self.invia_trx(trx_incline(p, self.trx_dev), f"pendenza {p} %", origine)
             elif nome in ("avvia", "a"):
                 self.invia_trx(trx_start(self.trx_dev), "avvio nastro", origine)
+            elif nome in ("stop", "s"):
+                self.log(f"\n[{origine}] -> STOP: stop, reset, reset e disconnessione")
+                asyncio.get_running_loop().create_task(self.stop_trx())
             elif nome in ("velocita", "v", "+", "-"):
                 self.log(f"\n[{origine}] velocità: questo modulo Toorx non ha un comando di velocità noto. "
                          "Cambiala dalla console.")
                 self.unreal.send_text("risposta", "velocita:comando non supportato")
-            elif nome in ("stop", "s", "pausa"):
-                self.log(f"\n[{origine}] stop: usa STOP sulla console o la chiave magnetica "
-                         "(nessun comando di stop noto per questo modulo).")
-                self.unreal.send_text("risposta", "stop:comando non supportato")
+            elif nome == "pausa":
+                self.invia_trx(trx_state(self.trx_dev, 4), "pausa", origine)
             else:
                 self.log(f"\nComando sconosciuto: {nome}")
         except (TypeError, ValueError):
@@ -548,24 +592,56 @@ class Ponte:
 
     def invia_trx(self, payload, descr, origine):
         self.log(f"\n[{origine}] -> {descr}  ({payload.hex(' ')})")
-        if self.client is not None:
-            asyncio.get_running_loop().create_task(self.client.write_gatt_char(C_TRX_CMD, payload, response=True))
+        self.scrivi_trx([payload], descr)
+
+    def scrivi_trx(self, pkts, descr):
+        if self.client is None:
+            return
+
+        async def go():
+            try:
+                for pk in pkts:
+                    await self.client.write_gatt_char(C_TRX_CMD, pk, response=False)
+                    await asyncio.sleep(0.15)
+            except Exception as e:
+                self.log(f"\nScrittura fallita ({descr}): {e}")
+        asyncio.get_running_loop().create_task(go())
+
+    async def stop_trx(self):
+        c = self.client
+        try:
+            for raw in (2, 3, 3):
+                await c.write_gatt_char(C_TRX_CMD, trx_state(self.trx_dev, raw), response=False)
+                await asyncio.sleep(0.2)
+        finally:
+            await c.disconnect()
+            self.log("\nDisconnesso per fermare il nastro. Rilancia il ponte per ricollegarti.")
 
     async def avvia_trx(self, c):
-        """Collega il protocollo Toorx: sequenza di avvio, poi interrogazione ogni 200 ms."""
+        """Collega il protocollo Toorx: sequenza di avvio, poi interrogazione ogni 500 ms."""
         self.toorx = True
         await c.start_notify(C_TRX_DATA, self.on_trx)
         devs = [self.trx_dev] if self.args.toorx30 else [0x01, 0x23]
+        try:
+            serial = bytes(await c.read_gatt_char(uuid16(0x2A25))).decode(errors="replace")
+            ids = trx_dev_from_serial(serial)
+            if ids and not self.args.toorx30:
+                self.log(f"Seriale {serial}: client 0x{ids[0]:02X}, meter 0x{ids[1]:02X}")
+                if ids[1] != 0xD3:
+                    self.log("Attenzione: revisione diversa da D2, i comandi potrebbero non valere.")
+                devs = [ids[0]]
+        except Exception:
+            pass
         for dev in devs:
             self.trx_dev = dev
             self.log(f"Protocollo Toorx (FFF0), variante 0x{dev:02X}: invio la sequenza di avvio…")
             for pkt in trx_init(dev):
-                await c.write_gatt_char(C_TRX_CMD, pkt, response=True)
-                await asyncio.sleep(0.15)
+                await c.write_gatt_char(C_TRX_CMD, pkt, response=False)
+                await asyncio.sleep(0.35)
             t0 = time.monotonic()
             while time.monotonic() - t0 < 4:
-                await c.write_gatt_char(C_TRX_CMD, trx_poll(dev), response=True)
-                await asyncio.sleep(0.2)
+                await c.write_gatt_char(C_TRX_CMD, trx_poll(dev), response=False)
+                await asyncio.sleep(0.5)
                 if self.trx_ricevuti:
                     self.log(f"Dati Toorx ricevuti (variante 0x{dev:02X}).")
                     return
@@ -574,10 +650,10 @@ class Ponte:
     async def poll_trx(self, c):
         while c.is_connected:
             try:
-                await c.write_gatt_char(C_TRX_CMD, trx_poll(self.trx_dev), response=True)
+                await c.write_gatt_char(C_TRX_CMD, trx_poll(self.trx_dev), response=False)
             except Exception as e:
                 self.log(f"\nInterrogazione fallita: {e}")
-            await asyncio.sleep(0.2)
+            await asyncio.sleep(0.5)
 
     def invia(self, payload, descr, origine):
         self.log(f"\n[{origine}] -> {descr}")
