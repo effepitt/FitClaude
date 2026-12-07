@@ -180,8 +180,15 @@ def trx_pkt(*body):
     return b + bytes([sum(b) & 0xFF])
 
 
+def trx_init_lettura(dev, mid=0xD3):
+    """Avvio in SOLA LETTURA (come la modalità read-only di ha-iconsole): handshake A0 e limiti A1.
+    Nessun A3/A4/A5/AF: sul Mirage C80 la sequenza completa di QZ ha fatto partire il nastro da solo."""
+    return [trx_pkt(0xA0, 0x01, 0x01), trx_pkt(0xA0, dev, mid), trx_pkt(0xA1, dev, mid)]
+
+
 def trx_init(dev):
-    """Sequenza di avvio di QZ: dev 0x01 (moduli 2.0, predefinito) o 0x23 (opzione "Toorx 3.0")."""
+    """Sequenza completa di QZ. NON USARLA sul C80: ha avviato il nastro da sola (7/12/2026).
+    Resta solo come riferimento."""
     seq = [trx_pkt(0xA0, 0x01, 0x01),
            trx_pkt(0xA5, dev, 0xD3, 0x04),
            trx_pkt(0xA0, dev, 0xD3),
@@ -483,15 +490,18 @@ class Ponte:
     def on_trx(self, _, data):
         b = bytes(data)
         self.trx_grezzi = getattr(self, "trx_grezzi", 0) + 1
-        if self.trx_grezzi <= 20:
+        if self.trx_grezzi <= 20 or (len(b) > 1 and b[0] == 0xF0 and b[1] != 0xB2):
             self.log(f"\n[FFF1 #{self.trx_grezzi}] {b.hex(' ')}")
-        if len(b) >= 6 and b[0] == 0xF0 and b[1] == 0xBF and b[4] == 0x03:
-            self.log("\n[tapis] tastiera bloccata dalla console: la sblocco")
-            self.scrivi_trx(trx_unlock_seq(self.trx_dev), "sblocco tastiera")
+        if len(b) >= 6 and b[0] == 0xF0 and b[1] == 0xBF:
+            self.log(f"\n[tapis] stato tastiera: {b[4] - 1} (nessuno sblocco automatico)")
         for p in self.trx_buf.feed(b):
             d = parse_trx(p)
             if not d:
                 continue
+            if time.monotonic() - getattr(self, "trx_ultimo_log", 0) >= 1:
+                self.trx_ultimo_log = time.monotonic()
+                self.log.f.write(f"{dt.datetime.now():%H:%M:%S} B2 {p.hex(' ')} {d}\n")
+                self.log.f.flush()
             self.trx_ricevuti += 1
             st, wu = d.pop("stato_nastro"), d.pop("riscaldamento")
             if (st, wu) != self.trx_stato:
@@ -499,12 +509,6 @@ class Ponte:
                 nome = {0: "fermo", 2: "in moto", 3: "in pausa"}.get(st, f"stato {st}")
                 self.log(f"\n[tapis] {nome} (fase {wu})")
                 self.unreal.send_text("evento", nome)
-            if st == 2 and wu == 3 and not self.trx_confermato:
-                # partito dalla console: conferma l'avvio, come fanno QZ e ha-iconsole
-                self.trx_confermato = True
-                self.scrivi_trx([trx_start(self.trx_dev)], "conferma avvio")
-            if st == 0:
-                self.trx_confermato = False
             if not d.get("battito"):
                 d.pop("battito", None)
             self.on_data_dict(d)
@@ -570,6 +574,11 @@ class Ponte:
             self.log(f"\nValore non valido per {nome}: {valore}")
 
     def comando_trx(self, nome, valore, origine):
+        if not self.args.comandi:
+            self.log(f"\n[{origine}] {nome}: ponte in SOLA LETTURA, nessun comando inviato al tapis. "
+                     "Usa la console e la chiave magnetica.")
+            self.unreal.send_text("risposta", f"{nome}:sola lettura")
+            return
         try:
             if nome in ("pendenza", "p"):
                 p = max(0, min(int(round(float(valore))), int(self.args.max_pendenza)))
@@ -634,8 +643,8 @@ class Ponte:
             pass
         for dev in devs:
             self.trx_dev = dev
-            self.log(f"Protocollo Toorx (FFF0), variante 0x{dev:02X}: invio la sequenza di avvio…")
-            for pkt in trx_init(dev):
+            self.log(f"Protocollo Toorx (FFF0), client 0x{dev:02X}: sola lettura (A0, A1, poi A2 ogni 500 ms)…")
+            for pkt in trx_init_lettura(dev):
                 await c.write_gatt_char(C_TRX_CMD, pkt, response=False)
                 await asyncio.sleep(0.35)
             t0 = time.monotonic()
@@ -793,6 +802,8 @@ def main():
     ap.add_argument("--max-pendenza", type=float, default=6.0)
     ap.add_argument("--toorx", action="store_true", help="usa il protocollo Toorx FFF0 anche se c'è FTMS")
     ap.add_argument("--toorx30", action="store_true", help="forza la variante 0x23 del protocollo Toorx")
+    ap.add_argument("--comandi", action="store_true",
+                    help="Toorx: abilita pendenza/avvio/pausa/stop. Senza, il ponte è in sola lettura.")
     args = ap.parse_args()
     try:
         asyncio.run({"scansiona": scansiona, "ispeziona": ispeziona, "registra": registra, "ponte": ponte, "simula": simula}[args.modo](args))

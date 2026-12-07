@@ -38,15 +38,21 @@ del tapis resta lo stop d'emergenza.
 
 ## Toorx Mirage C80: protocollo proprietario
 
-Il modulo del C80 (TOORX0545, ChangYow SI3006, firmware 05) annuncia FTMS ma, una volta
-collegato, espone solo il canale proprietario 0xFFF0 (FFF1 dati, FFF2 comandi). `ponte` se ne
-accorge da solo e usa quel protocollo, ricavato dal codice aperto di QZ (qdomyos-zwift):
-- sequenza di avvio, poi un'interrogazione ogni 200 ms; prova le varianti 0x01 e 0x23;
-- legge velocità, pendenza, distanza, tempo, calorie e battito;
-- comanda la **pendenza** (livelli interi) e l'**avvio** del nastro;
-- **velocità e stop non hanno un comando noto**: si usano la console e la chiave magnetica.
+Il modulo del C80 (TOORX0545, ChangYow SI3006, seriale 22.D2, firmware 05) annuncia FTMS ma,
+una volta collegato, espone solo il canale proprietario 0xFFF0 (FFF1 dati, FFF2 comandi,
+scritture SENZA risposta). `ponte` se ne accorge da solo e usa quel protocollo
+(fonti: QZ trxappgateusbtreadmill.cpp e ha-iconsole docs/PROTOCOL.md).
 
-`registra` ascolta FFF1 senza scrivere niente, per vedere se il modulo trasmette da solo.
+**Predefinito: SOLA LETTURA.** Manda solo A0 (handshake), A1 (limiti) e A2 (interrogazione ogni
+500 ms). Legge velocità, pendenza, distanza, tempo, calorie, battito e stato del nastro.
+
+**Attenzione (7/12/2026):** la sequenza di avvio completa di QZ (A3 QuickStart, A4, AF sblocco)
+ha fatto partire il nastro da solo circa 13 s dopo, senza nessun comando di avvio. Per questo
+non viene più inviata. Con A0 la console potrebbe bloccare i propri tasti: la chiave magnetica
+resta lo stop sicuro. Prove sempre stando accanto al nastro, non sopra.
+
+`--comandi` abilita pendenza, avvio, pausa e stop (non ancora provati sul C80). La velocità non ha
+un comando noto. `registra` ascolta FFF1 senza scrivere niente.
 
 ## Messaggi OSC
 
