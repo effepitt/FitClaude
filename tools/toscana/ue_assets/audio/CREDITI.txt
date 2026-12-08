@@ -68,3 +68,36 @@ S_cane
   dog_barking_mono.wav
   autore: Brandon Morris (caricato da HaelDB)   licenza: CC0 (doppia licenza OGA-BY 3.0 / CC0)
   https://opengameart.org/content/dog-barking-mono
+
+--- Vetrina meteo (fase 2), montaggio: prepara_meteo2.py ---
+
+S_cicale
+  Cicada orni.ogg
+  autore: DavidDelon   licenza: Public domain
+  https://commons.wikimedia.org/wiki/File:Cicada_orni.ogg
+
+S_pioggia
+  Rain (1).ogg
+  autore: ezwa   licenza: Public domain
+  https://commons.wikimedia.org/wiki/File:Rain_(1).ogg
+
+S_temporale, S_tuono_1, S_tuono_2
+  Thunderstorm after hot summer day 17 minutes 01 of 04.ogg
+  autore: stephan   licenza: Public domain
+  https://commons.wikimedia.org/wiki/File:Thunderstorm_after_hot_summer_day_17_minutes_01_of_04.ogg
+
+S_gocce
+  LL-Q1860 (eng)-Knites-Water dripping.wav
+  autore: Knites   licenza: CC0
+  https://commons.wikimedia.org/wiki/File:LL-Q1860_(eng)-Knites-Water_dripping.wav
+
+Cielo notturno (T_Stelle, cielo_notte/texture_stelle.py):
+- posizioni, magnitudini e colori delle stelle da d3-celestial di Olaf Frohn (https://github.com/ofrohn/d3-celestial),
+  dati derivati dal catalogo Hipparcos; licenza BSD a 3 clausole (testo in cielo_notte_dati/LICENSE.d3-celestial).
+  Via Lattea e cometa: modelli procedurali propri.
+
+Passi bagnati e sulla neve (audio/prepara_passi_meteo.py, S_passo_bagnato_1..4, S_passo_neve_1..4):
+- ricavati dai passi sulla ghiaia già presenti (S_passo_ghiaia_1..4);
+- schizzi d'acqua da "Bathtub water splashes.ogg" di gradha, Wikimedia Commons, pubblico dominio
+  (https://commons.wikimedia.org/wiki/File:Bathtub_water_splashes.ogg);
+- scricchiolio della neve: sintetico.

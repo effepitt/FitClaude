@@ -13,8 +13,9 @@ AspettoCompagni (enum E_AspettoCompagni, nei Details dell'attore BP_Camminata, c
   con A_Camminata_MH (camminata senza bastone).
 Le variabili interne Umani e Pellegrini si ricavano dall'enum all'inizio del BeginPlay (funzione AggiornaAspetto).
 Tapis-roulant (UsaTapis, falso di default): ricevitore e client OSC, vedi tapis_osc.py; con UsaTapis il BeginPlay
-chiama AvviaTapis e la velocità (SpeedKmh) segue quella del tapis.
-Dati del tapis a schermo (DatiTapis, TextRender agganciato alla camera, in basso a sinistra): velocità, pendenza,
+chiama AvviaTapis e la velocità (SpeedKmh) segue quella del tapis. Sull'iPad (piattaforma IOS) UsaTapis si accende da solo
+all'avvio, mentre nel livello resta spento: il ponte sul Mac va lanciato con --host <IP dell'iPad>.
+Dati del tapis a schermo (DatiTapis, TextRender agganciato alla camera, in basso al centro): velocità, pendenza,
 km del percorso e tempo di cammino; visibile solo con UsaTapis e MostraDati (vero di default), aggiornato ogni 0,5 s.
 Ritmo dei compagni: la velocità di riproduzione di A_Camminata (4 passi in 1,5 s, cioè 160 passi/min a ritmo 1)
 segue la cadenza di una persona vera, circa 58 + 11,5 passi/min per km/h (92 a 3 km/h, 104 a 4, 116 a 5, 127 a 6);
@@ -121,24 +122,26 @@ _lum.set_editor_property('parameter_name', 'Luminosita'); _lum.set_editor_proper
 _mul = MEL.create_material_expression(mt, unreal.MaterialExpressionMultiply, -300, -250)
 MEL.connect_material_expressions(_vc, '', _mul, 'A'); MEL.connect_material_expressions(_lum, '', _mul, 'B')
 MEL.connect_material_property(_mul, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
-# bordo del glifo: alfa del campo di distanza 0,45..0,55 -> opacità 0..1, per l'alfa del colore del vertice
-_sm = MEL.create_material_expression(mt, unreal.MaterialExpressionSmoothStep, -300, 50)
-_sm.set_editor_property('const_min', 0.45); _sm.set_editor_property('const_max', 0.55)
-MEL.connect_material_expressions(_fs, 'A', _sm, 'Value')
+# bordo del glifo: soglia 0,5 sul campo di distanza, larga ~1 pixel (fwidth) -> nitido a qualsiasi dimensione e risoluzione
+_sm = MEL.create_material_expression(mt, unreal.MaterialExpressionCustom, -300, 50)
+_sm.set_editor_property('code', 'float w = max(fwidth(D), 1e-4) * 0.7;\nreturn saturate((D - 0.5) / (2.0 * w) + 0.5);')
+_sm.set_editor_property('output_type', unreal.CustomMaterialOutputType.CMOT_FLOAT1); _sm.set_editor_property('description', 'BordoNitido')
+_ci = unreal.CustomInput(); _ci.set_editor_property('input_name', 'D'); _sm.set_editor_property('inputs', [_ci])
+MEL.connect_material_expressions(_fs, 'A', _sm, 'D')
 _op = MEL.create_material_expression(mt, unreal.MaterialExpressionMultiply, -100, 50)
 MEL.connect_material_expressions(_sm, '', _op, 'A'); MEL.connect_material_expressions(_vc, 'A', _op, 'B')
 MEL.connect_material_property(_op, '', unreal.MaterialProperty.MP_OPACITY)
 MEL.recompile_material(mt); EAL.save_loaded_asset(mt)
 # due testi: ombra scura appena dietro e spostata in basso a destra, poi il testo chiaro (leggibile su cielo e terreno)
-for nome, dl, col, prio in [('DatiTapisOmbra', unreal.Vector(100.3, -77.75, -40.25), unreal.Color(r=0, g=0, b=0, a=170), 0),
-                            ('DatiTapis', unreal.Vector(100.0, -78.0, -40.0), unreal.Color(r=255, g=250, b=235, a=255), 1)]:
+for nome, dl, col, prio in [('DatiTapisOmbra', unreal.Vector(100.3, 0.25, -40.25), unreal.Color(r=0, g=0, b=0, a=170), 0),
+                            ('DatiTapis', unreal.Vector(100.0, 0.0, -40.0), unreal.Color(r=255, g=250, b=235, a=255), 1)]:
     hud = add_comp(bp, unreal.TextRenderComponent, nome, 'Camera')
     hud.set_editor_property('relative_location', dl)
     hud.set_editor_property('relative_rotation', unreal.Rotator(0.0, 0.0, 180.0))   # roll, pitch, yaw: il testo guarda la camera
     hud.set_editor_property('world_size', 6.3)
     hud.set_editor_property('font', _font)
     hud.set_editor_property('text_material', mt)
-    hud.set_editor_property('horizontal_alignment', unreal.HorizTextAligment.EHTA_LEFT)
+    hud.set_editor_property('horizontal_alignment', unreal.HorizTextAligment.EHTA_CENTER)   # centrato: su iPad (4:3) i lati si tagliano
     hud.set_editor_property('vertical_alignment', unreal.VerticalTextAligment.EVRTA_TEXT_BOTTOM)
     hud.set_editor_property('text_render_color', col)
     hud.set_editor_property('translucency_sort_priority', prio)
@@ -332,6 +335,8 @@ dsl = f'''
   (Variables|Default|SetUmani (!= asp 0))
   (Variables|Default|SetPellegrini (== asp 1))
   (Variables|Default|SetTempoCammino 0.0)
+  (if (Utilities|String|EqualExactly(String) :A (Game|GetPlatformName) :B "IOS")   ; sull'iPad si ascolta sempre il tapis
+    (Variables|Default|SetUsaTapis true))
   (Variables|Default|SetVelocitaTapis (Variables|Default|GetSpeedKmh))
   (if (Variables|Default|GetUsaTapis)
     (CallFunction|AvviaTapis))

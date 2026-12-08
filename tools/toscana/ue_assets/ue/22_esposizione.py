@@ -55,5 +55,7 @@ else:
             for y in MEL.get_inputs_for_material_expression(m, x):
                 if isinstance(y, unreal.MaterialExpressionScalarParameter): y.set_editor_property('default_value', P['strada_scura'])
     print('ES strada: nodo già presente, parametro StradaScura aggiornato')
+# iOS/ES3.1: in mezza precisione WorldPosition (~806400 cm) perde i decimali -> campi piatti e a strisce
+m.set_editor_property('float_precision_mode', unreal.MaterialFloatPrecisionMode.MFPM_FULL)
 MEL.recompile_material(m); unreal.EditorAssetLibrary.save_loaded_asset(m)
 print('ES fatto', P)

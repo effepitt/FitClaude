@@ -7,7 +7,7 @@ SRC = os.path.join(unreal.Paths.project_saved_dir(), 'ImportSource', 'Cielo', 'T
 t = unreal.AssetImportTask(); t.filename = SRC; t.destination_path = D; t.automated = True; t.replace_existing = True; t.save = True
 AT.import_asset_tasks([t])
 tx = unreal.load_asset(f'{D}/T_Nuvole')
-tx.set_editor_property('srgb', False); tx.set_editor_property('compression_settings', unreal.TextureCompressionSettings.TC_DEFAULT)
+tx.set_editor_property('srgb', False); tx.set_editor_property('compression_settings', unreal.TextureCompressionSettings.TC_VECTOR_DISPLACEMENTMAP)   # non compressa: su iPad l'ASTC rende i bordi delle nuvole a puntini
 tx.set_editor_property('lod_group', unreal.TextureGroup.TEXTUREGROUP_WORLD); EAL.save_loaded_asset(tx)
 
 # --- MPC ---
@@ -38,9 +38,10 @@ def custom(m, code, ins, out_type, x, y, desc):
         i = unreal.CustomInput(); i.set_editor_property('input_name', n); ci.append(i)
     c.set_editor_property('inputs', ci)
     return c
+# bias di mip 2: il dettaglio fine della texture, tagliato dalla Nitidezza, dava bordi a puntini (visibili su iPad senza TSR)
 DENS = '''
 float2 w = Wind.xy * T;
-float n = Texture2DSample(Tex, TexSampler, (Pp + w) / 600000.0).r * 0.82 + Texture2DSample(Tex, TexSampler, (Pp + w * 1.6) / 140000.0).g * 0.18;
+float n = Texture2DSampleBias(Tex, TexSampler, (Pp + w) / 600000.0, 2.0).r * 0.88 + Texture2DSampleBias(Tex, TexSampler, (Pp + w * 1.6) / 140000.0, 3.0).g * 0.12;
 '''
 SKY = '''
 float3 d = normalize(WP - Cam);
@@ -50,7 +51,7 @@ float2 Pp = Cam.xy + d.xy * max(H - Cam.z, 1000.0) / dz;
 float dens = saturate((n - (1.0 - Cov)) * Sharp);
 float2 so = normalize(SunDir.xy + 1e-4) * 6000.0;
 float2 P2 = Pp + so;
-float n2 = Texture2DSample(Tex, TexSampler, (P2 + w) / 600000.0).r * 0.82 + Texture2DSample(Tex, TexSampler, (P2 + w * 1.6) / 140000.0).g * 0.18;
+float n2 = Texture2DSampleBias(Tex, TexSampler, (P2 + w) / 600000.0, 2.0).r * 0.88 + Texture2DSampleBias(Tex, TexSampler, (P2 + w * 1.6) / 140000.0, 3.0).g * 0.12;
 float d2 = saturate((n2 - (1.0 - Cov)) * Sharp);
 float lit = saturate(0.6 + (dens - d2) * 1.8 - dens * 0.3);
 float3 col = lerp(COmbra, CLuce, lit);
@@ -62,17 +63,21 @@ float2 Pp = WP.xy + SunDir.xy / max(SunDir.z, 0.2) * (H - WP.z);
 ''' + DENS + '''
 return 1.0 - Str * saturate((n - (1.0 - Cov)) * Sharp);
 '''
-def wire_custom(m, c, x0, y0, extra):
+def wire_custom(m, c, x0, y0, extra, vi=False):
     ts = E(m, unreal.MaterialExpressionTextureObject, x0, y0, texture=tx)
     MEL.connect_material_expressions(ts, '', c, 'Tex')
     tm = E(m, unreal.MaterialExpressionTime, x0, y0 + 80); MEL.connect_material_expressions(tm, '', c, 'T')
-    wp = E(m, unreal.MaterialExpressionWorldPosition, x0, y0 + 160); MEL.connect_material_expressions(wp, '', c, 'WP')
+    wp = E(m, unreal.MaterialExpressionWorldPosition, x0, y0 + 160)
+    if vi:   # cupola a 180 km: su iPad la WorldPosition per pixel è rumorosa (nuvole a puntini), la si prende dal vertex shader
+        v = E(m, unreal.MaterialExpressionVertexInterpolator, x0 + 200, y0 + 160); MEL.connect_material_expressions(wp, '', v, ''); wp = v
+    MEL.connect_material_expressions(wp, '', c, 'WP')
     for i, (pin, name) in enumerate([('Cov', 'Copertura'), ('Sharp', 'Nitidezza'), ('Wind', 'Vento'), ('H', 'AltezzaNubi'), ('SunDir', 'SoleDir')] + extra):
         MEL.connect_material_expressions(P(m, name, x0, y0 + 240 + i * 70), '', c, pin)
 
 # --- M_Nuvole ---
 if EAL.does_asset_exist(f'{D}/M_Nuvole'): EAL.delete_asset(f'{D}/M_Nuvole')
 m = AT.create_asset('M_Nuvole', D, unreal.Material, unreal.MaterialFactoryNew())
+m.set_editor_property('float_precision_mode', unreal.MaterialFloatPrecisionMode.MFPM_FULL)   # su iPad la mezza precisione rende le nuvole a chiazze
 m.set_editor_property('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT)
 m.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_UNLIT)
 m.set_editor_property('two_sided', True)
@@ -80,7 +85,7 @@ for prop, val in [('use_translucency_vertex_fog', False), ('apply_fogging', Fals
     try: m.set_editor_property(prop, val)
     except Exception as e: print('prop', prop, 'n/a')
 c = custom(m, SKY, ['Tex', 'T', 'WP', 'Cam', 'Cov', 'Sharp', 'Wind', 'H', 'SunDir', 'CLuce', 'COmbra', 'Opac'], unreal.CustomMaterialOutputType.CMOT_FLOAT4, -400, 0, 'Nuvole')
-wire_custom(m, c, -900, -200, [('CLuce', 'ColoreLuce'), ('COmbra', 'ColoreOmbra'), ('Opac', 'Opacita')])
+wire_custom(m, c, -900, -200, [('CLuce', 'ColoreLuce'), ('COmbra', 'ColoreOmbra'), ('Opac', 'Opacita')], vi=True)
 cam = E(m, unreal.MaterialExpressionCameraPositionWS, -900, 700); MEL.connect_material_expressions(cam, '', c, 'Cam')
 rgb = E(m, unreal.MaterialExpressionComponentMask, -150, -60, r=True, g=True, b=True, a=False)
 al = E(m, unreal.MaterialExpressionComponentMask, -150, 80, r=False, g=False, b=False, a=True)
