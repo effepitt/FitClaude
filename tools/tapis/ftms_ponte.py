@@ -825,7 +825,7 @@ def main():
     ap.add_argument("--max-pendenza", type=float, default=6.0)
     ap.add_argument("--toorx", action="store_true", help="usa il protocollo Toorx FFF0 anche se c'è FTMS")
     ap.add_argument("--toorx30", action="store_true", help="forza la variante 0x23 del protocollo Toorx")
-    ap.add_argument("--frenata", type=float, default=0.5,
+    ap.add_argument("--frenata", type=float, default=0.55,
                     help="Toorx: km/h al secondo con cui la scena rallenta dopo STOP (più basso = si ferma dopo)")
     ap.add_argument("--comandi", action="store_true",
                     help="Toorx: abilita pendenza/avvio/pausa/stop. Senza, il ponte è in sola lettura.")
