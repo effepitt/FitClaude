@@ -521,7 +521,20 @@ class Ponte:
                 d["velocita"] = 0.0
             if not d.get("battito"):
                 d.pop("battito", None)
+            d["velocita"] = self.frena(d["velocita"])
             self.on_data_dict(d)
+
+    def frena(self, v):
+        """Il nastro rallenta più piano di quanto dica la console: la velocità inviata scende
+        al massimo di --frenata km/h al secondo (in salita passa subito)."""
+        ora = time.monotonic()
+        prec, t = getattr(self, "v_inviata", 0.0), getattr(self, "t_inviata", ora)
+        if v < prec:
+            v = max(v, prec - self.args.frenata * (ora - t))
+            if v < 0.3:
+                v = 0.0
+        self.v_inviata, self.t_inviata = v, ora
+        return v
 
     def on_data_dict(self, d):
         self.stato.update(d)
@@ -812,6 +825,8 @@ def main():
     ap.add_argument("--max-pendenza", type=float, default=6.0)
     ap.add_argument("--toorx", action="store_true", help="usa il protocollo Toorx FFF0 anche se c'è FTMS")
     ap.add_argument("--toorx30", action="store_true", help="forza la variante 0x23 del protocollo Toorx")
+    ap.add_argument("--frenata", type=float, default=0.5,
+                    help="Toorx: km/h al secondo con cui la scena rallenta dopo STOP (più basso = si ferma dopo)")
     ap.add_argument("--comandi", action="store_true",
                     help="Toorx: abilita pendenza/avvio/pausa/stop. Senza, il ponte è in sola lettura.")
     args = ap.parse_args()
