@@ -3,8 +3,9 @@ Novità rispetto alla fase 1:
 - parametri in più: Pio (pioggia), Nev (neve), Lam (temporale: lampi e tuoni), Bag (terreno bagnato), Cal (solleone);
 - preset 7..14 = fenomeni della vetrina: Solleone, Velato, Nuvoloso, Nebbia in valle, Pioggia leggera, Temporale,
   Dopo la pioggia, Neve;
+- gesti sull'iPad (al sollevarsi delle dita): due dita = fenomeno successivo (Solleone ... Neve, transizione di 6 s e nome in basso), tre dita = momento del giorno successivo (alba, mezzogiorno, crepuscolo, notte), quattro dita = vetrina automatica;
 - ModalitaVetrina (nei Details di RegistaMeteo, spenta nel livello salvato; sull'iPad si accende/spegne toccando
-  lo schermo con due dita): 15 s per fenomeno, transizioni di 5 s,
+  lo schermo con quattro dita): 15 s per fenomeno, transizioni di 5 s,
   ciclo continuo; 3 s prima di ogni fenomeno la scritta in basso «Tra poco: …» (stile del cartello del tapis);
 - pioggia e neve: cilindri traslucidi attorno alla camera (M_Precipitazione, 30a), lampi (cielo e nuvole che si
   illuminano) con tuono ritardato, suoni: cicale, pioggia, temporale, gocce, campane ovattate nella nebbia;
@@ -110,13 +111,20 @@ for k in ['cane', 'galline', 'campanacci']:
     w = unreal.load_asset(f'{A}/S_{k}'); w.set_editor_property('sound_class_object', animali); EAL.save_loaded_asset(w)
 
 # --- BP ---
-BASE = {  # per Variante (ora del giorno), come in 14_bp_cielo.py
-    'SolePitch': [-30.0, -42.0, -11.0], 'SoleYaw': [-160.0, -45.0, 17.0], 'SoleInt': [7.0, 8.0, 11.0],
-    'CieloInt': [1.3, 1.4, 1.7], 'NebbiaDens': [0.0018, 0.0026, 0.0032], 'Nitidezza': [4.0, 5.5, 4.0], 'OmbraSuolo': [0.22, 0.42, 0.25],
-    'SoleColore': [LC(1.0, 0.97, 0.92, 1), LC(1.0, 0.93, 0.84, 1), LC(1.0, 0.84, 0.66, 1)],
-    'NebbiaColore': [LC(0.6, 0.69, 0.82, 1), LC(0.7, 0.72, 0.78, 1), LC(0.86, 0.62, 0.46, 1)],
-    'LuceNubi': [LC(1.0, 1.0, 1.0, 1), LC(1.0, 0.97, 0.92, 1), LC(1.0, 0.56, 0.32, 1)],
-    'OmbraNubi': [LC(0.62, 0.68, 0.78, 1), LC(0.5, 0.55, 0.64, 1), LC(0.34, 0.27, 0.35, 1)],
+# Momenti del giorno (Variante / tocco con tre dita): 0 Alba, 1 Mezzogiorno, 2 Crepuscolo, 3 Notte.
+# Il sole sta a est (+X) all'alba, a sud (+Y) a mezzogiorno, a ovest (-X) al crepuscolo; di notte la luce direzionale
+# è la luna (34_notte: cielo stellato, luna in MPC_Cielo.SoleDir). NotOra: quanto è notte (stelle, luna, lucine dei
+# bastoni, grilli); al crepuscolo un po' (lucine tenui, prime stelle). CieloColore tinge la luce del cielo.
+ORE = ['Alba', 'Mezzogiorno', 'Crepuscolo', 'Notte']
+BASE = {
+    'SolePitch': [-6.0, -58.0, -5.0, -40.0], 'SoleYaw': [-175.0, -90.0, 10.0, -120.0], 'SoleInt': [6.0, 8.5, 8.0, 7.0],
+    'CieloInt': [1.2, 1.4, 1.3, 1.4], 'NebbiaDens': [0.003, 0.0022, 0.0032, 0.0026], 'Nitidezza': [4.0, 5.5, 4.0, 5.5], 'OmbraSuolo': [0.2, 0.42, 0.2, 0.42],
+    'NotOra': [0.08, 0.0, 0.18, 1.0], 'CieloLum': [3.0, 1.0, 2.6, 1.0],   # CieloLum: luminosità dell'atmosfera (sole basso: cielo meno scuro)
+    'SoleColore': [LC(1.0, 0.72, 0.5, 1), LC(1.0, 0.96, 0.9, 1), LC(1.0, 0.62, 0.38, 1), LC(1.0, 0.93, 0.84, 1)],
+    'NebbiaColore': [LC(0.86, 0.7, 0.62, 1), LC(0.62, 0.7, 0.82, 1), LC(0.8, 0.52, 0.42, 1), LC(0.7, 0.72, 0.78, 1)],
+    'LuceNubi': [LC(1.0, 0.72, 0.58, 1), LC(1.0, 1.0, 1.0, 1), LC(1.0, 0.48, 0.28, 1), LC(1.0, 0.97, 0.92, 1)],
+    'OmbraNubi': [LC(0.45, 0.4, 0.5, 1), LC(0.6, 0.66, 0.76, 1), LC(0.3, 0.24, 0.32, 1), LC(0.5, 0.55, 0.64, 1)],
+    'CieloColore': [LC(1.0, 0.86, 0.82, 1), LC(1.0, 1.0, 1.0, 1), LC(1.0, 0.8, 0.68, 1), LC(1.0, 1.0, 1.0, 1)],
 }
 #           Sereno Velato Nuvoloso Coperto PreTemp NebbiaMatt NebbiaFitta | vetrina: Solleone Velato Nuvoloso NebbiaValle Pioggia Temporale DopoPioggia Neve
 PRESET = {'PCop':  [0.12, 0.38, 0.56, 0.92, 1.0, 0.3, 0.75,   0.04, 0.4, 0.62, 0.3, 0.92, 1.0, 0.42, 0.97],
@@ -138,7 +146,7 @@ PRESET['PNot'] = [0.0] * len(NOMI)
 for i in sorted(NUOVI):
     for kk in PRESET: PRESET[kk].insert(i, NUOVI[i].get(kk, 0.0))
 NOMI.insert(11, 'Nebbia fitta'); NOMI.append('Notte stellata')
-NV = len(NOMI) - 7   # fenomeni della vetrina (dal preset 7 in poi)
+NV = len(NOMI) - 8   # fenomeni della vetrina (dal preset 7 in poi; la Notte stellata, ultimo, no: è un'ora del giorno)
 PAR = ['Cop', 'Scu', 'Neb', 'NebV', 'Ven', 'Pio', 'Nev', 'Lam', 'Bag', 'Cal', 'Not']
 NP = len(NOMI) - 1
 
@@ -156,7 +164,7 @@ for k in [f'{pre}{p}' for pre in ['Ora', 'Da', 'A'] for p in PAR] + ['T0', 'Pros
                                                                    'VolCampaneBase', 'FineCampane', 'VCic', 'VPio', 'VTem', 'VGoc', 'VTuo', 'VCam', 'CopNeve']:
     if k not in have: BT.add_variable(bp, k, 'float')
 for k, cls in [('CompSole', unreal.DirectionalLightComponent), ('CompCielo', unreal.SkyLightComponent),
-               ('CompNebbia', unreal.ExponentialHeightFogComponent)]:
+               ('CompNebbia', unreal.ExponentialHeightFogComponent), ('CompAtmosfera', unreal.SkyAtmosphereComponent)]:
     if k not in have: BT.add_object_variable(bp, k, cls.static_class())
 for k in ['Deriva', 'Lampo', 'TLampo', 'ProssimoLampo', 'TTuono', 'DurataCorrente', 'VetrinaT0']:
     if k not in have: BT.add_variable(bp, k, 'float')
@@ -166,12 +174,28 @@ for k in ['TerrenoPassi', 'DiagN']:
 if 'DiagT' not in have: BT.add_variable(bp, 'DiagT', 'float')
 for k in ['PassiNormali', 'PassiBagnati', 'PassiNeve']:
     if k not in have: BT.add_object_variable(bp, k, unreal.SoundBase.static_class(), container_type=ContainerType.ARRAY)
-for k in ['VetrinaFase']:
+for k in ['VetrinaFase', 'MaxDita']:
     if k not in have: BT.add_variable(bp, k, 'int')
-for k in ['TuonoInArrivo', 'Tocco2', 'Tocco3']:
+for k in ['TuonoInArrivo', 'Tocco2', 'Tocco3', 'Tocco4']:
     if k not in have: BT.add_variable(bp, k, 'bool')
 if 'ModalitaVetrina' not in have: BT.add_variable(bp, 'ModalitaVetrina', 'bool')
 if 'ModalitaNotte' not in have: BT.add_variable(bp, 'ModalitaNotte', 'bool')
+for k in ['OraDa', 'OraA', 'ImprontaK', 'PassoImpr']:
+    if k not in have: BT.add_variable(bp, k, 'int')
+for k in ['OraS', 'OraT0', 'VGri', 'MeteoT0']:
+    if k not in have: BT.add_variable(bp, k, 'float')
+if 'NomiOra' not in have: BT.add_variable(bp, 'NomiOra', 'string', container_type=ContainerType.ARRAY)
+if 'AttoreSole' not in have: BT.add_object_variable(bp, 'AttoreSole', unreal.Actor.static_class())
+# impronte sulla neve: anello di NI istanze riusate (37_ora_impronte_asset.py)
+NI = 160
+imp = add_comp(bp, unreal.InstancedStaticMeshComponent, 'Impronte')
+imp.set_editor_property('static_mesh', unreal.load_asset('/Engine/BasicShapes/Plane'))
+imp.set_material(0, unreal.load_asset(f'{D}/M_Impronta'))
+imp.set_editor_property('cast_shadow', False)
+imp.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+imp.set_editor_property('generate_overlap_events', False)
+imp.set_editor_property('translucency_sort_priority', 3)
+imp.set_editor_property('bounds_scale', 1.0)
 import random; random.seed(7)
 NB = 12   # card di foschia (6 su iPad)
 OFF = [(random.uniform(0, 12000), random.uniform(0, 12000), random.uniform(250, 900)) for _ in range(NB)]
@@ -185,7 +209,7 @@ for i in range(NB):
     cmp.set_editor_property('generate_overlap_events', False)
     cmp.set_editor_property('translucency_sort_priority', 10)
 # suoni non spaziali del meteo (volume 0 all'inizio, regolati da AggiornaAudio)
-AUD = {'AudCicale': 'S_cicale', 'AudPioggia': 'S_pioggia', 'AudTemporale': 'S_temporale', 'AudGocce': 'S_gocce',
+AUD = {'AudCicale': 'S_cicale', 'AudGrilli': 'S_grilli', 'AudPioggia': 'S_pioggia', 'AudTemporale': 'S_temporale', 'AudGocce': 'S_gocce',
        'AudTuono': 'S_tuono_1', 'AudTuono2': 'S_tuono_2', 'AudCampane': None}
 for nome, sn in AUD.items():
     ac = add_comp(bp, unreal.AudioComponent, nome)
@@ -227,7 +251,7 @@ for nome, col_, prio in [('DidascaliaOmbra', unreal.Color(r=0, g=0, b=0, a=170),
     tr.set_editor_property('visible', False)
 if 'ModalitaVetrina' not in EDIT: EDIT['ModalitaVetrina'] = 'bool'
 EDIT.setdefault('ModalitaNotte', 'bool')
-for k in list(EDIT) + list(BASE) + list(PRESET) + ['NomiPreset']:
+for k in list(EDIT) + list(BASE) + list(PRESET) + ['NomiPreset', 'NomiOra', 'OraDa', 'OraA', 'OraT0', 'CopNeve']:
     BT.set_variable_instance_editable(bp, k, True)
 BEL.compile_blueprint(bp)
 
@@ -258,20 +282,34 @@ def scal(m, n, v): return f'\n  (Rendering|Material|SetScalarParameterValue :Col
 g = funzione('ImpostaBase', [])
 BT.write_graph_dsl(g, f'''
 (fn ImpostaBase ()
-  (bind i (Math|Integer|Clamp(Integer) (Variables|Default|GetVariante) 0 2))
+  (bind i (Math|Integer|Clamp(Integer) (Variables|Default|GetVariante) 0 3))
   (bind sunA (Actor|GetActorOfClass :ActorClass "/Script/Engine.DirectionalLight"))
+  (Variables|Default|SetAttoreSole sunA)
   (Transformation|SetActorRotation :self sunA :NewRotation (Math|Rotator|MakeRotator :Roll 0.0 :Pitch {arr("SolePitch")} :Yaw {arr("SoleYaw")}))
   (Rendering|Material|SetVectorParameterValue :Collection {MPCC} :ParameterName "SoleDir" :ParameterValue (Math|Conversions|ToLinearColor(Vector) (* (Transformation|GetActorForwardVector :self sunA) -1.0)))
   (Variables|Default|SetCompSole (Utilities|Casting|CastToDirectionalLightComponent :Object (Actor|GetComponentbyClass :self sunA :ComponentClass "/Script/Engine.DirectionalLightComponent")))
   (Variables|Default|SetCompCielo (Utilities|Casting|CastToSkyLightComponent :Object (Actor|GetComponentbyClass :self (Actor|GetActorOfClass :ActorClass "/Script/Engine.SkyLight") :ComponentClass "/Script/Engine.SkyLightComponent")))
+  (Variables|Default|SetCompAtmosfera (Utilities|Casting|CastToSkyAtmosphereComponent :Object (Actor|GetComponentbyClass :self (Actor|GetActorOfClass :ActorClass "/Script/Engine.SkyAtmosphere") :ComponentClass "/Script/Engine.SkyAtmosphereComponent")))
   (Variables|Default|SetCompNebbia (Utilities|Casting|CastToExponentialHeightFogComponent :Object (Actor|GetComponentbyClass :self (Actor|GetActorOfClass :ActorClass "/Script/Engine.ExponentialHeightFog") :ComponentClass "/Script/Engine.ExponentialHeightFogComponent"))))''')
 
 # Applica: tutti gli effetti a partire dai 5 parametri e dalla quota della camera
 g = funzione('Applica', [(p, 'float') for p in PAR] + [('CamZ', 'float')])
 x_ov = sat('(/ (- Cop 0.55) 0.4)')
+def arr(n, i='i'):   # in Applica: valore del momento del giorno, fuso fra OraDa e OraA
+    if i != 'i': return f'(Utilities|Array|Get(acopy) (Variables|Default|Get{n}) {i})'
+    a, b = f'(Utilities|Array|Get(acopy) (Variables|Default|Get{n}) ia)', f'(Utilities|Array|Get(acopy) (Variables|Default|Get{n}) ib)'
+    return lerpc(a, b, 'so') if n in ('SoleColore', 'NebbiaColore', 'LuceNubi', 'OmbraNubi', 'CieloColore') else lerp(a, b, 'so')
 BT.write_graph_dsl(g, f'''
 (fn Applica (Cop Scu Neb NebV Ven CamZ)
-  (bind i (Math|Integer|Clamp(Integer) (Variables|Default|GetVariante) 0 2))
+  (bind ia (Math|Integer|Clamp(Integer) (Variables|Default|GetOraDa) 0 3))
+  (bind ib (Math|Integer|Clamp(Integer) (Variables|Default|GetOraA) 0 3))
+  (bind so (Variables|Default|GetOraS))
+  (bind sunA (Variables|Default|GetAttoreSole))
+  (Transformation|SetActorRotation :self sunA :NewRotation (Math|Rotator|MakeRotator :Roll 0.0 :Pitch {arr("SolePitch")} :Yaw {arr("SoleYaw")}) :bTeleportPhysics true)
+  (Rendering|Material|SetVectorParameterValue :Collection {MPCC} :ParameterName "SoleDir" :ParameterValue (Math|Conversions|ToLinearColor(Vector) (* (Transformation|GetActorForwardVector :self sunA) -1.0)))
+  (Rendering|Components|SkyLight|SetLightColor :self (Variables|Default|GetCompCielo) :NewLightColor {arr("CieloColore")})
+  (bind lum {arr("CieloLum")})
+  (Rendering|SetSkyLuminanceFactor :self (Variables|Default|GetCompAtmosfera) :NewValue (Utilities|Struct|MakeLinearColor :R lum :G lum :B lum :A 1.0))
   (bind x {x_ov})
   (bind ov (* (* x x) (- 3.0 (* 2.0 x))))
   (bind dv {sat('(* NebV (Math|Float|Power :Base 2.0 :Exp (/ (* -0.67 (+ CamZ 18000.0)) 1000.0)))')})
@@ -298,6 +336,8 @@ BT.write_graph_dsl(g, f'''
   (Rendering|Components|ExponentialHeightFog|SetSecondFogDensity :self nb :Value (* NebV 0.25))
   (Rendering|Components|ExponentialHeightFog|SetSecondFogHeightFalloff :self nb :Value 1.2)
   (Rendering|Components|ExponentialHeightFog|SetSecondFogHeightOffset :self nb :Value (+ CamZ 20200.0)))   ; strato denso fino a 8 m sotto il camminatore (nebbia a -21000), più fitto nei fondovalle''')
+
+def arr(n, i='i'): return f'(Utilities|Array|Get(acopy) (Variables|Default|Get{n}) {i})'
 
 # VaiA: inizia una transizione verso il preset P
 g = funzione('VaiA', [('P', 'int')])
@@ -341,7 +381,10 @@ BT.write_graph_dsl(g, f'''
   (bind tl (> (Variables|Default|GetALam) 0.5))
   (bind ap (Variables|Default|GetAPio))
   (bind tn (Utilities|Time|GetGameTimeinSeconds))
-  (Variables|Default|SetVCic {fi('VCic', '(select (> (Variables|Default|GetACal) 0.5) 0.8 0.0)')})
+  (bind nott (Variables|Default|GetOraNot))
+  (Variables|Default|SetVCic {fi('VCic', '(select (> (Variables|Default|GetACal) 0.5) (* 0.8 (- 1.0 ' + sat('(* nott 2.0)') + ')) 0.0)')})
+  (Variables|Default|SetVGri {fi('VGri', '(* 0.45 (* ' + sat('(* (- nott 0.2) 1.5)') + ' (- 1.0 brutto)))')})
+  (Class|AudioComponent|SetVolumeMultiplier :self (Variables|Default|GetAudGrilli) :VolumeMultiplier (Variables|Default|GetVGri))
   (Variables|Default|SetVPio {fi('VPio', '(select (and (> ap 0.01) (not tl)) (* 0.9 ap) 0.0)')})
   (Variables|Default|SetVTem {fi('VTem', '(select tl 1.0 0.0)')})
   (Variables|Default|SetVTuo {fi('VTuo', '(select tl 0.9 0.0)')})
@@ -383,6 +426,51 @@ BT.write_graph_dsl(g, f'''
       (Class|AudioComponent|SetVolumeMultiplier :self (Class|BPCamminata|GetAudioVento :self bc)
         :VolumeMultiplier (* 0.55 (* (Class|BPCamminata|GetVolumeSottofondo :self bc) (* (+ 0.12 (* 1.5 (* (Variables|Default|GetOraVen) (Variables|Default|GetOraVen)))) (- 1.0 (* 0.6 (Variables|Default|GetOraNev))))))))
     (:CastFailed)))''')
+# Impronte sulla neve: a ogni appoggio dei compagni (stesso calcolo dei passi di BP_Camminata, 16_audio_camminata:
+# appoggi a 0,23 s + k*0,375 s del ciclo di 1,5 s; Quinn è sfasata di un passo, quindi appoggia nello stesso istante)
+# un'impronta sotto il piede più basso, orientata dal collo del piede (foot) alla pianta (ball); NI istanze ad anello.
+g = funzione('Impronta', [('Chi', 'int')])   # 0 Manny, 1 Quinn
+def sock(n): return f'(Transformation|GetSocketLocation :self Corpo :InSocketName "{n}")'
+BT.write_graph_dsl(g, f'''
+(fn Impronta (Chi)
+  (bind bc (Utilities|Casting|CastToBP_Camminata :Object (Actor|GetActorOfClass :ActorClass "/Game/Toscana/Blueprint/BP_Camminata.BP_Camminata_C"))
+    (:then
+  (bind Corpo (select (== Chi 0) (Class|BPCamminata|GetManny :self bc) (Class|BPCamminata|GetQuinn :self bc)))
+  (bind bl {sock("ball_l")})
+  (bind br {sock("ball_r")})
+  (bind fl {sock("foot_l")})
+  (bind fr {sock("foot_r")})
+  (bind sx (< (.z bl) (.z br)))
+  (bind bx (select sx (.x bl) (.x br)))
+  (bind by (select sx (.y bl) (.y br)))
+  (bind fx (select sx (.x fl) (.x fr)))
+  (bind fy (select sx (.y fl) (.y fr)))
+  (bind c (Math|Vector|MakeVector (* 0.5 (+ bx fx)) (* 0.5 (+ by fy)) (+ (.z (Transformation|GetWorldLocation :self Corpo)) 2.5)))
+  (bind tz (+ 1.0 (Math|Float|%(Float) (Utilities|Time|GetGameTimeinSeconds) 1000.0)))
+  (bind tr (Math|Transform|MakeTransform :Location c :Rotation (Math|Rotator|MakeRotfromX :X (Math|Vector|MakeVector (- bx fx) (- by fy) 0.0))
+    :Scale (Math|Vector|MakeVector 0.3 0.11 tz)))
+  (bind k (Variables|Default|GetImprontaK))
+  (if (< (Components|InstancedStaticMesh|GetInstanceCount :self (Variables|Default|GetImpronte)) {NI})
+    (Components|InstancedStaticMesh|AddInstance :self (Variables|Default|GetImpronte) :InstanceTransform tr :bWorldSpace true)
+    (else
+      (Components|InstancedStaticMesh|UpdateInstanceTransform :self (Variables|Default|GetImpronte) :InstanceIndex k :NewInstanceTransform tr
+        :bWorldSpace true :bMarkRenderStateDirty true :bTeleport true)))
+  (Variables|Default|SetImprontaK (Math|Integer|%(Integer) (+ k 1) {NI})))
+    (:CastFailed)))''')
+g = funzione('AggiornaImpronte', [])
+BT.write_graph_dsl(g, '''
+(fn AggiornaImpronte ()
+  (if (> (Variables|Default|GetCopNeve) 0.25)
+    (bind bc (Utilities|Casting|CastToBP_Camminata :Object (Actor|GetActorOfClass :ActorClass "/Game/Toscana/Blueprint/BP_Camminata.BP_Camminata_C"))
+      (:then
+        (bind mn (Class|BPCamminata|GetManny :self bc))
+        (bind idx (Math|Float|Floor (/ (Math|Float|%(Float) (+ (Components|Animation|GetPosition :self mn) (- 2.77 (Class|BPCamminata|GetRitardoPassi :self bc))) 1.5) 0.375)))
+        (if (!= idx (Variables|Default|GetPassoImpr))
+          (Variables|Default|SetPassoImpr idx)
+          (CallFunction|Impronta :Chi 0)
+          (CallFunction|Impronta :Chi 1)))
+      (:CastFailed))))''')
+
 g = funzione('AggiornaBanchi', [('CX', 'float'), ('CY', 'float'), ('CZ', 'float'), ('Vis', 'bool')])
 corpo = '(fn AggiornaBanchi (CX CY CZ Vis)\n  (bind dr (Variables|Default|GetDeriva))\n  (bind nb (Variables|Default|GetNumBanchi))'
 for i, (ox, oy, oz) in enumerate(OFF):
@@ -402,6 +490,12 @@ BEL.compile_blueprint(bp)
 def preset_di(expr): return ''.join(f'\n  (Variables|Default|SetOra{p} {arr("P" + p, "p")})\n  (Variables|Default|SetDa{p} (Variables|Default|GetOra{p}))\n  (Variables|Default|SetA{p} (Variables|Default|GetOra{p}))' for p in PAR)
 APPLICA = '(CallFunction|Applica ' + ' '.join(f':{p} (Variables|Default|GetOra{p})' for p in PAR)
 INIZIO = f'''
+  (bind o0 (select (Variables|Default|GetModalitaNotte) 3 (Math|Integer|Clamp(Integer) (Variables|Default|GetVariante) 0 3)))
+  (Variables|Default|SetOraDa o0)
+  (Variables|Default|SetOraA o0)
+  (Variables|Default|SetOraS 1.0)
+  (Variables|Default|SetOraT0 -100.0)
+  (Variables|Default|SetMeteoT0 -100.0)
   (CallFunction|ImpostaBase)
   (bind p (Math|Integer|Clamp(Integer) (select (>= (Variables|Default|GetPresetForzato) 0) (Variables|Default|GetPresetForzato) (Variables|Default|GetPresetIniziale)) 0 {NP}))
   (Variables|Default|SetPresetAttuale p)''' + preset_di('p')
@@ -428,6 +522,9 @@ BT.write_graph_dsl(ev, f'''
   (Variables|Default|SetVetrinaT0 (+ (Utilities|Time|GetGameTimeinSeconds) 3.0))
   (Variables|Default|SetTerrenoPassi 0)
   (Variables|Default|SetDiagT -1.0)
+  (Variables|Default|SetImprontaK 0)
+  (Variables|Default|SetPassoImpr -1)
+  (Components|InstancedStaticMesh|ClearInstances :self (Variables|Default|GetImpronte))
   (if (Utilities|String|Contains :SearchIn (Utilities|GetCommandLine) :Substring "diagvento")
     (Variables|Default|SetDurataTransizione 1.0)
     (Variables|Default|SetPresetForzato 4)
@@ -437,14 +534,35 @@ BT.write_graph_dsl(ev, f'''
 (event EventTick (DeltaSeconds)
   (bind t (Utilities|Time|GetGameTimeinSeconds))
   (bind f (Variables|Default|GetPresetForzato))
-  (bind (tx ty premuto) (Game|Player|GetInputTouchState :self (Game|GetPlayerController :PlayerIndex 0) :FingerIndex "Touch2"))
-  (if (and premuto (not (Variables|Default|GetTocco2)))
-    (Variables|Default|SetModalitaVetrina (not (Variables|Default|GetModalitaVetrina)))
-    (Variables|Default|SetVetrinaT0 (+ t 3.0))
-    (Variables|Default|SetVetrinaFase -1)
-    (if (not (Variables|Default|GetModalitaVetrina))
-      (CallFunction|VaiA :P (Variables|Default|GetPresetIniziale))))
-  (Variables|Default|SetTocco2 premuto)
+  ; gesti: si conta il massimo di dita appoggiate e si agisce quando si sollevano tutte
+  ; (2 dita: fenomeno successivo, 3: momento del giorno successivo, 4: vetrina automatica sì/no)
+  (bind (tx1 ty1 dito1) (Game|Player|GetInputTouchState :self (Game|GetPlayerController :PlayerIndex 0) :FingerIndex "Touch1"))
+  (bind (tx ty dito2) (Game|Player|GetInputTouchState :self (Game|GetPlayerController :PlayerIndex 0) :FingerIndex "Touch2"))
+  (bind (tx3 ty3 dito3) (Game|Player|GetInputTouchState :self (Game|GetPlayerController :PlayerIndex 0) :FingerIndex "Touch3"))
+  (bind (tx4 ty4 dito4) (Game|Player|GetInputTouchState :self (Game|GetPlayerController :PlayerIndex 0) :FingerIndex "Touch4"))
+  (bind nd (select dito4 4 (select dito3 3 (select dito2 2 (select dito1 1 0)))))
+  (bind md (Variables|Default|GetMaxDita))
+  (if (> nd md) (Variables|Default|SetMaxDita nd))
+  (if (and (== nd 0) (> md 0))
+    (Variables|Default|SetMaxDita 0)
+    (if (== md 4)
+      (Variables|Default|SetModalitaVetrina (not (Variables|Default|GetModalitaVetrina)))
+      (Variables|Default|SetVetrinaT0 (+ t 3.0))
+      (Variables|Default|SetVetrinaFase -1)
+      (Variables|Default|SetPresetForzato -1)
+      (if (not (Variables|Default|GetModalitaVetrina))
+        (CallFunction|VaiA :P (Variables|Default|GetPresetIniziale)))
+      (elif (== md 3)
+        (Variables|Default|SetOraDa (Variables|Default|GetOraA))
+        (Variables|Default|SetOraA (Math|Integer|%(Integer) (+ (Variables|Default|GetOraA) 1) 4))
+        (Variables|Default|SetOraT0 t)
+        (elif (== md 2)
+          (Variables|Default|SetModalitaVetrina false)
+          (Variables|Default|SetVetrinaFase (Math|Integer|%(Integer) (+ (Variables|Default|GetVetrinaFase) 1) {NV}))
+          (Variables|Default|SetPresetForzato (+ 7 (Variables|Default|GetVetrinaFase)))
+          (CallFunction|VaiA :P (Variables|Default|GetPresetForzato))
+          (Variables|Default|SetDurataCorrente 6.0)
+          (Variables|Default|SetMeteoT0 t)))))
   (if (and (> (Variables|Default|GetDiagT) 0.0) (> t (Variables|Default|GetDiagT) ))
     (Development|ExecuteConsoleCommand :Command "shot")
     (Variables|Default|SetDiagN (+ (Variables|Default|GetDiagN) 1))
@@ -452,10 +570,6 @@ BT.write_graph_dsl(ev, f'''
     (bind bcd (Utilities|Casting|CastToBP_Camminata :Object (Actor|GetActorOfClass :ActorClass "/Game/Toscana/Blueprint/BP_Camminata.BP_Camminata_C"))
       (:then (Class|BPCamminata|SetSpeedKmh :self bcd :SpeedKmh 0.0) (Class|BPCamminata|SetUsaTapis :self bcd :UsaTapis false))
       (:CastFailed)))
-  (bind (tx3 ty3 premuto3) (Game|Player|GetInputTouchState :self (Game|GetPlayerController :PlayerIndex 0) :FingerIndex "Touch3"))
-  (if (and premuto3 (not (Variables|Default|GetTocco3)))
-    (Variables|Default|SetModalitaNotte (not (Variables|Default|GetModalitaNotte))))
-  (Variables|Default|SetTocco3 premuto3)
   (bind vt (Variables|Default|GetModalitaVetrina))
   (if (and vt (>= t (Variables|Default|GetVetrinaT0)))
     (bind k (Math|Float|Floor (/ (+ (- t (Variables|Default|GetVetrinaT0)) 1800.0) 15.0)))
@@ -470,9 +584,12 @@ BT.write_graph_dsl(ev, f'''
     (CallFunction|ScegliProssimo))
   (bind a {sat('(/ (- t (Variables|Default|GetT0)) (select (> (Variables|Default|GetDurataCorrente) 1.0) (Variables|Default|GetDurataCorrente) 1.0))')})
   (bind s (* (* a a) (- 3.0 (* 2.0 a)))){interp}
-  (if (Variables|Default|GetModalitaNotte) (Variables|Default|SetOraNot 1.0))
+  (bind ao {sat('(/ (- t (Variables|Default|GetOraT0)) 8.0)')})
+  (Variables|Default|SetOraS (* (* ao ao) (- 3.0 (* 2.0 ao))))
+  (Variables|Default|SetOraNot {lerp(arr('NotOra', '(Variables|Default|GetOraDa)'), arr('NotOra', '(Variables|Default|GetOraA)'), '(Variables|Default|GetOraS)')})
   (bind cm (Game|GetPlayerCameraManager :PlayerIndex 0))
-  (bind vneve (select (> (Variables|Default|GetOraNev) 0.5) (select vt 0.11 0.004) (select vt -0.6 -0.0015)))
+  (bind veloce (or vt (>= f 0)))
+  (bind vneve (select (> (Variables|Default|GetOraNev) 0.5) (select veloce 0.06 0.004) (select veloce -0.3 -0.0015)))
   (Variables|Default|SetCopNeve {sat('(+ (Variables|Default|GetCopNeve) (* DeltaSeconds vneve))')}){scal(MPCM, "CoperturaNeve", "(Variables|Default|GetCopNeve)")}
   (bind cl (Camera|GetCameraLocation :self cm))
   (bind cr (Camera|GetCameraRotation :self cm))
@@ -497,12 +614,15 @@ BT.write_graph_dsl(ev, f'''
   (if pv
     (Transformation|SetWorldLocation :self (Variables|Default|GetPrecipitazioni) :NewLocation cl :bSweep false :bTeleport true))
   (bind e (+ (- t (Variables|Default|GetVetrinaT0)) 1800.0))
-  (bind dv (and vt (> (Math|Float|%(Float) e 15.0) 12.0)))
+  (bind dora (< (- t (Variables|Default|GetOraT0)) 4.0))
+  (bind dmet (< (- t (Variables|Default|GetMeteoT0)) 4.0))
+  (bind dv (or (or dora dmet) (and vt (> (Math|Float|%(Float) e 15.0) 12.0))))
   (Rendering|SetVisibility :self (Variables|Default|GetDidascalia) :bNewVisibility dv :bPropagateToChildren false)
   (Rendering|SetVisibility :self (Variables|Default|GetDidascaliaOmbra) :bNewVisibility dv :bPropagateToChildren false)
   (if dv
-    (bind testo (Utilities|Text|ToText(String) :InString (Utilities|String|Append :A "Tra poco: "
-      :B (Utilities|Array|Get(acopy) (Variables|Default|GetNomiPreset) (+ 7 (Math|Integer|%(Integer) (+ (Math|Float|Floor (/ e 15.0)) 1) {NV}))))))
+    (bind testo (Utilities|Text|ToText(String) :InString (select dora (Utilities|Array|Get(acopy) (Variables|Default|GetNomiOra) (Variables|Default|GetOraA)) (select dmet (Utilities|Array|Get(acopy) (Variables|Default|GetNomiPreset) (Variables|Default|GetPresetAttuale))
+      (Utilities|String|Append :A "Tra poco: "
+        :B (Utilities|Array|Get(acopy) (Variables|Default|GetNomiPreset) (+ 7 (Math|Integer|%(Integer) (+ (Math|Float|Floor (/ e 15.0)) 1) {NV}))))))))
     (Rendering|Components|TextRender|SetText :self (Variables|Default|GetDidascalia) :Value testo)
     (Rendering|Components|TextRender|SetText :self (Variables|Default|GetDidascaliaOmbra) :Value testo)
     (bind giu (Math|Rotator|MakeRotfromXZ :X (Math|Vector|RotateVector :A (Math|Vector|MakeVector :X -1.0 :Y 0.0 :Z 0.0) :B cr)
@@ -514,6 +634,7 @@ BT.write_graph_dsl(ev, f'''
   {APPLICA} :CamZ (.z cl))
   (Variables|Default|SetDeriva (+ (Variables|Default|GetDeriva) (* DeltaSeconds {lerp(80.0, 500.0, "(Variables|Default|GetOraVen)")})))
   (CallFunction|AggiornaBanchi :CX (.x cl) :CY (.y cl) :CZ (.z cl) :Vis (> (+ (Variables|Default|GetOraNeb) (Variables|Default|GetOraNebV)) 0.03))
+  (CallFunction|AggiornaImpronte)
   (Variables|Default|SetAccAudio (+ (Variables|Default|GetAccAudio) DeltaSeconds))
   (if (> (Variables|Default|GetAccAudio) 0.5)
     (Variables|Default|SetAccAudio 0.0)
@@ -527,7 +648,7 @@ A_ = '/Game/Toscana/Audio'
 for k, v in [('PassiNormali', [unreal.load_asset(f'{A_}/S_passo_ghiaia_{i}') for i in range(1, 5)]),
              ('PassiBagnati', [unreal.load_asset(f'{A_}/Meteo/S_passo_bagnato_{i}') for i in range(1, 5)]),
              ('PassiNeve', [unreal.load_asset(f'{A_}/Meteo/S_passo_neve_{i}') for i in range(1, 5)]),
-             ('NomiPreset', NOMI), ('ModalitaVetrina', False), ('ModalitaNotte', False), ('Variante', 1), ('PresetIniziale', 2), ('PresetForzato', -1), ('MeteoAutomatico', True),
+             ('NomiPreset', NOMI), ('NomiOra', ORE), ('ModalitaVetrina', False), ('ModalitaNotte', False), ('Variante', 1), ('PresetIniziale', 2), ('PresetForzato', -1), ('MeteoAutomatico', True),
              ('DurataTransizione', 240.0), ('PermanenzaMin', 300.0), ('PermanenzaMax', 720.0)]:
     cdo.set_editor_property(k, v)
 EAL.save_loaded_asset(bp)
@@ -536,7 +657,7 @@ EAS = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 for a in EAS.get_all_level_actors():
     if a.get_class().get_name() == 'BP_CieloToscano_C':
         a.set_actor_label('RegistaMeteo')
-        for k, v in list(BASE.items()) + list(PRESET.items()) + [('NomiPreset', NOMI), ('ModalitaVetrina', False), ('ModalitaNotte', False)]: a.set_editor_property(k, v)
+        for k, v in list(BASE.items()) + list(PRESET.items()) + [('NomiPreset', NOMI), ('NomiOra', ORE), ('ModalitaVetrina', False), ('ModalitaNotte', False), ('Variante', 1)]: a.set_editor_property(k, v)
         print('attore', a.get_actor_label(), 'variante', a.get_editor_property('Variante'), 'preset', a.get_editor_property('PresetIniziale'))
 print('salvato livello', unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level())
 print('OK')

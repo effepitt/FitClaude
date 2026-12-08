@@ -1,0 +1,19 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "FitClaude Nativo",
+	"Description": "iPad: lettura Bluetooth del tapis Toorx (sola lettura, inoltro OSC in locale) e stato a schermo.",
+	"Category": "FitClaude",
+	"CreatedBy": "FitClaude",
+	"EnabledByDefault": true,
+	"CanContainContent": false,
+	"Modules": [
+		{
+			"Name": "FitClaudeNativo",
+			"Type": "Runtime",
+			"LoadingPhase": "PostEngineInit",
+			"PlatformAllowList": [ "IOS" ]
+		}
+	]
+}
